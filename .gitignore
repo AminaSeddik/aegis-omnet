@@ -48,3 +48,5 @@ venv/
 Thumbs.db
 *_dbg
 src/MedicalIoTNetwork_dbg
+*_dbg
+src/MedicalIoTNetwork_dbg
