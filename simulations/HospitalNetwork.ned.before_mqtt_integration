@@ -1,0 +1,489 @@
+//
+// Realistic Medium Hospital Network - 85 Medical IoT Devices
+// Based on actual hospital network requirements
+// Thesis Project: AI-Based Intrusion Detection for Medical IoT
+//
+
+package medicaliotnetwork.simulations;
+
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import inet.node.ethernet.Eth100M;
+import inet.node.ethernet.EthernetSwitch;
+import inet.node.inet.Router;
+import inet.node.inet.StandardHost;
+import inet.node.wireless.AccessPoint;
+import inet.physicallayer.wireless.ieee80211.packetlevel.Ieee80211ScalarRadioMedium;
+import inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer;
+
+network HospitalNetwork
+{
+    parameters:
+        @display("bgb=10915,5992");
+
+    submodules:
+
+        visualizer: IntegratedCanvasVisualizer {
+            @display("p=300,300");
+            *.physicalLinkVisualizer.displayLinks = false;
+            *.dataLinkVisualizer.displayLinks = true;
+        }
+
+        configurator: Ipv4NetworkConfigurator {
+            @display("p=300,600");
+        }
+
+        radioMedium: Ieee80211ScalarRadioMedium {
+            @display("p=300,900");
+        }
+
+        // ================================================================
+        // CORE NETWORK INFRASTRUCTURE
+        // ================================================================
+
+        coreRouter: Router {
+            @display("p=4000,3000");
+        }
+
+        firewall: StandardHost {
+            @display("p=4000,1200");
+        }
+
+        security_Switch: EthernetSwitch {
+            @display("p=3500,1800");
+        }
+
+        idsIps: StandardHost {
+            @display("p=3000,1800");
+        }
+
+        securityMonitor: StandardHost {
+            @display("p=3000,2100");
+        }
+
+        // ================================================================
+        // ICU - INTENSIVE CARE UNIT (25 devices)
+        // Network: 10.1.0.0/24
+        // Critical life-support equipment
+        // ================================================================
+
+        icu_Switch: EthernetSwitch {
+            @display("p=1400,3000");
+        }
+
+        icu_AccessPoint: AccessPoint {
+            @display("p=1400,2400");
+        }
+
+        // Ventilators (5)
+        ventilator_ICU_1: StandardHost {
+            @display("p=600,1800");
+        }
+        ventilator_ICU_2: StandardHost {
+            @display("p=900,1800");
+        }
+        ventilator_ICU_3: StandardHost {
+            @display("p=1200,1800");
+        }
+        ventilator_ICU_4: StandardHost {
+            @display("p=1500,1800");
+        }
+        ventilator_ICU_5: StandardHost {
+            @display("p=1800,1800");
+        }
+
+        // ECG Monitors (5) - MQTT
+        ecg_ICU_1: StandardHost {
+            @display("p=600,2100");
+        }
+        ecg_ICU_2: StandardHost {
+            @display("p=900,2100");
+        }
+        ecg_ICU_3: StandardHost {
+            @display("p=1200,2100");
+        }
+        ecg_ICU_4: StandardHost {
+            @display("p=1500,2100");
+        }
+        ecg_ICU_5: StandardHost {
+            @display("p=1800,2100");
+        }
+
+        // Multi-Parameter Monitors (5)
+        multiParam_ICU_1: StandardHost {
+            @display("p=600,2400");
+        }
+        multiParam_ICU_2: StandardHost {
+            @display("p=900,2400");
+        }
+        multiParam_ICU_3: StandardHost {
+            @display("p=1200,2400");
+        }
+        multiParam_ICU_4: StandardHost {
+            @display("p=1500,2400");
+        }
+        multiParam_ICU_5: StandardHost {
+            @display("p=1800,2400");
+        }
+
+        // Infusion Pumps (5)
+        infusionPump_ICU_1: StandardHost {
+            @display("p=600,2700");
+        }
+        infusionPump_ICU_2: StandardHost {
+            @display("p=900,2700");
+        }
+        infusionPump_ICU_3: StandardHost {
+            @display("p=1200,2700");
+        }
+        infusionPump_ICU_4: StandardHost {
+            @display("p=1500,2700");
+        }
+        infusionPump_ICU_5: StandardHost {
+            @display("p=1800,2700");
+        }
+
+        // Blood Pressure Monitors (5) - MQTT
+        bp_ICU_1: StandardHost {
+            @display("p=600,3000");
+        }
+        bp_ICU_2: StandardHost {
+            @display("p=900,3000");
+        }
+        bp_ICU_3: StandardHost {
+            @display("p=1200,3000");
+        }
+        bp_ICU_4: StandardHost {
+            @display("p=1500,3000");
+        }
+        bp_ICU_5: StandardHost {
+            @display("p=1800,3000");
+        }
+
+        // ================================================================
+        // EMERGENCY ROOM (20 devices)
+        // Network: 10.2.0.0/24
+        // Emergency and trauma equipment
+        // ================================================================
+
+        er_Switch: EthernetSwitch {
+            @display("p=6600,1800");
+        }
+
+        er_AccessPoint: AccessPoint {
+            @display("p=6600,1200");
+        }
+
+        // Defibrillators (4)
+        defibrillator_ER_1: StandardHost {
+            @display("p=6000,600");
+        }
+        defibrillator_ER_2: StandardHost {
+            @display("p=6300,600");
+        }
+        defibrillator_ER_3: StandardHost {
+            @display("p=6600,600");
+        }
+        defibrillator_ER_4: StandardHost {
+            @display("p=6900,600");
+        }
+
+        // ECG Monitors (4) - MQTT
+        ecg_ER_1: StandardHost {
+            @display("p=6000,900");
+        }
+        ecg_ER_2: StandardHost {
+            @display("p=6300,900");
+        }
+        ecg_ER_3: StandardHost {
+            @display("p=6600,900");
+        }
+        ecg_ER_4: StandardHost {
+            @display("p=6900,900");
+        }
+
+        // Vital Signs Monitors (4)
+        vitalSigns_ER_1: StandardHost {
+            @display("p=6000,1200");
+        }
+        vitalSigns_ER_2: StandardHost {
+            @display("p=6300,1200");
+        }
+        vitalSigns_ER_3: StandardHost {
+            @display("p=6600,1200");
+        }
+        vitalSigns_ER_4: StandardHost {
+            @display("p=6900,1200");
+        }
+
+        // Portable Ultrasound (2)
+        ultrasound_ER_1: StandardHost {
+            @display("p=7200,600");
+        }
+        ultrasound_ER_2: StandardHost {
+            @display("p=7200,900");
+        }
+
+        // Oxygen Monitors (3)
+        oxygen_ER_1: StandardHost {
+            @display("p=7200,1200");
+        }
+        oxygen_ER_2: StandardHost {
+            @display("p=7200,1500");
+        }
+        oxygen_ER_3: StandardHost {
+            @display("p=6000,1500");
+        }
+
+        // Infusion Pumps (3)
+        infusionPump_ER_1: StandardHost {
+            @display("p=6300,1500");
+        }
+        infusionPump_ER_2: StandardHost {
+            @display("p=6600,1500");
+        }
+        infusionPump_ER_3: StandardHost {
+            @display("p=6900,1500");
+        }
+
+        // ================================================================
+        // GENERAL WARD (20 devices)
+        // Network: 10.3.0.0/24
+        // Regular patient monitoring
+        // ================================================================
+
+        ward_Switch: EthernetSwitch {
+            @display("p=6600,4200");
+        }
+
+        ward_AccessPoint: AccessPoint {
+            @display("p=6600,3600");
+        }
+
+        // Patient Monitors (8)
+        patientMonitor_Ward_1: StandardHost {
+            @display("p=6000,3300");
+        }
+        patientMonitor_Ward_2: StandardHost {
+            @display("p=6300,3300");
+        }
+        patientMonitor_Ward_3: StandardHost {
+            @display("p=6600,3300");
+        }
+        patientMonitor_Ward_4: StandardHost {
+            @display("p=6900,3300");
+        }
+        patientMonitor_Ward_5: StandardHost {
+            @display("p=8754,2810");
+        }
+        patientMonitor_Ward_6: StandardHost {
+            @display("p=6000,3600");
+        }
+        patientMonitor_Ward_7: StandardHost {
+            @display("p=6300,3600");
+        }
+        patientMonitor_Ward_8: StandardHost {
+            @display("p=6900,3600");
+        }
+
+        // Temperature Sensors (4)
+        tempSensor_Ward_1: StandardHost {
+            @display("p=7200,3600");
+        }
+        tempSensor_Ward_2: StandardHost {
+            @display("p=7200,3900");
+        }
+        tempSensor_Ward_3: StandardHost {
+            @display("p=6000,3900");
+        }
+        tempSensor_Ward_4: StandardHost {
+            @display("p=6300,3900");
+        }
+
+        // Heart Rate Monitors (4)
+        heartRate_Ward_1: StandardHost {
+            @display("p=6600,3900");
+        }
+        heartRate_Ward_2: StandardHost {
+            @display("p=6900,3900");
+        }
+        heartRate_Ward_3: StandardHost {
+            @display("p=7200,4200");
+        }
+        heartRate_Ward_4: StandardHost {
+            @display("p=6000,4200");
+        }
+
+        // Glucose Monitors (2)
+        glucose_Ward_1: StandardHost {
+            @display("p=6300,4200");
+        }
+        glucose_Ward_2: StandardHost {
+            @display("p=6900,4200");
+        }
+
+        // Respiration Monitors (2)
+        respiration_Ward_1: StandardHost {
+            @display("p=7200,4500");
+        }
+        respiration_Ward_2: StandardHost {
+            @display("p=6000,4500");
+        }
+
+        // ================================================================
+        // OPERATING ROOM (10 devices)
+        // Network: 10.4.0.0/24
+        // Surgical equipment
+        // ================================================================
+
+        or_Switch: EthernetSwitch {
+            @display("p=1400,4800");
+        }
+
+        or_AccessPoint: AccessPoint {
+            @display("p=1400,4200");
+        }
+
+        // Anesthesia Machines (3)
+        anesthesia_OR_1: StandardHost {
+            @display("p=600,4200");
+        }
+        anesthesia_OR_2: StandardHost {
+            @display("p=900,4200");
+        }
+        anesthesia_OR_3: StandardHost {
+            @display("p=1200,4200");
+        }
+
+        // Surgical Monitors (3)
+        surgicalMonitor_OR_1: StandardHost {
+            @display("p=1500,4200");
+        }
+        surgicalMonitor_OR_2: StandardHost {
+            @display("p=1800,4200");
+        }
+        surgicalMonitor_OR_3: StandardHost {
+            @display("p=600,4500");
+        }
+
+        // Vital Signs Monitors (2)
+        vitalSigns_OR_1: StandardHost {
+            @display("p=900,4500");
+        }
+        vitalSigns_OR_2: StandardHost {
+            @display("p=1200,4500");
+        }
+
+        // Electrosurgical Units (2)
+        electrosurgical_OR_1: StandardHost {
+            @display("p=1500,4500");
+        }
+        electrosurgical_OR_2: StandardHost {
+            @display("p=1800,4500");
+        }
+
+        // ================================================================
+        // DATA CENTER (10 servers)
+        // Network: 10.100.0.0/24
+        // Backend infrastructure
+        // ================================================================
+
+        dc_Switch: EthernetSwitch {
+            @display("p=1400,5400");
+        }
+
+        mqttBroker: StandardHost {
+            @display("p=600,5100");
+        }
+        medicalDataServer: StandardHost {
+            @display("p=900,5100");
+        }
+        databaseServer: StandardHost {
+            @display("p=1200,5100");
+        }
+        backupServer: StandardHost {
+            @display("p=1500,5100");
+        }
+        pacs_Server: StandardHost {
+            @display("p=1800,5100");
+        }
+
+        analyticsServer: StandardHost {
+            @display("p=600,5700");
+        }
+        authenticationServer: StandardHost {
+            @display("p=900,5700");
+        }
+        logServer: StandardHost {
+            @display("p=1200,5700");
+        }
+        hl7_Server: StandardHost {
+            @display("p=1500,5700");
+        }
+        apiGateway: StandardHost {
+            @display("p=1800,5700");
+        }
+
+        // ================================================================
+        // ATTACKERS (5 nodes)
+        // External and internal threats
+        // ================================================================
+
+        // External Attackers
+        attacker_Ransomware: StandardHost {
+            @display("p=3700,5400");
+        }
+
+        attacker_DDoS: StandardHost {
+            @display("p=4300,5400");
+        }
+
+        // Compromised Internal Devices
+        compromised_Ward: StandardHost {
+            @display("p=6600,4800");
+        }
+
+        compromised_ER: StandardHost {
+            @display("p=6600,2100");
+        }
+
+        compromised_ICU: StandardHost {
+            @display("p=1400,3300");
+        }
+
+    connections allowunconnected:
+
+        // Core connections
+        coreRouter.ethg++ <--> Eth100M <--> firewall.ethg++;
+        coreRouter.ethg++ <--> Eth100M <--> security_Switch.ethg++;
+        security_Switch.ethg++ <--> Eth100M <--> idsIps.ethg++;
+        security_Switch.ethg++ <--> Eth100M <--> securityMonitor.ethg++;
+
+        // Department connections
+        coreRouter.ethg++ <--> Eth100M <--> icu_Switch.ethg++;
+        icu_Switch.ethg++ <--> Eth100M <--> icu_AccessPoint.ethg++;
+
+        coreRouter.ethg++ <--> Eth100M <--> er_Switch.ethg++;
+        er_Switch.ethg++ <--> Eth100M <--> er_AccessPoint.ethg++;
+
+        coreRouter.ethg++ <--> Eth100M <--> ward_Switch.ethg++;
+        ward_Switch.ethg++ <--> Eth100M <--> ward_AccessPoint.ethg++;
+
+        coreRouter.ethg++ <--> Eth100M <--> or_Switch.ethg++;
+        or_Switch.ethg++ <--> Eth100M <--> or_AccessPoint.ethg++;
+
+        coreRouter.ethg++ <--> Eth100M <--> dc_Switch.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> mqttBroker.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> medicalDataServer.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> databaseServer.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> backupServer.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> pacs_Server.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> analyticsServer.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> authenticationServer.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> logServer.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> hl7_Server.ethg++;
+        dc_Switch.ethg++ <--> Eth100M <--> apiGateway.ethg++;
+
+        // Attacker connections
+        firewall.ethg++ <--> Eth100M <--> attacker_Ransomware.ethg++;
+        firewall.ethg++ <--> Eth100M <--> attacker_DDoS.ethg++;
+}

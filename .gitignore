@@ -1,0 +1,50 @@
+# Eclipse / IDE junk
+.metadata/
+.tmp_*/
+.recommenders/
+
+# OMNeT++ build artifacts
+out/
+build/
+*.o
+*.obj
+*.so
+*.exe
+MedicalIoTNetwork
+MedicalIoTNetwork.bak
+
+# Simulation results (4+ GB — way too big for GitHub)
+simulations/results/
+*.vec
+*.vci
+*.sca
+*.elog
+
+# Logs
+*.log
+*.tmp
+
+# Trained AI models (huge .pkl/.h5/.keras files, already in AEGIS repo)
+ai_model/
+ai_model_v2/
+python_ai/models/
+python_ai/data/large/
+*.pkl
+*.h5
+*.keras
+*.joblib
+*.pt
+*.pth
+
+# Python build / venv
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# OS junk
+.DS_Store
+Thumbs.db
+*_dbg
+src/MedicalIoTNetwork_dbg

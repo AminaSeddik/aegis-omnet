@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <!-- ==================== CORE INFRASTRUCTURE (10.0.0.0/24) ==================== -->
+    <interface hosts="firewall" address="10.0.0.1" netmask="255.255.255.0"/>
+    <interface hosts="coreRouter" address="10.0.0.2" netmask="255.255.255.0"/>
+
+    <!-- ==================== ICU ZONE (10.1.0.0/24) ==================== -->
+    <interface hosts="icu_Switch" address="10.1.0.1" netmask="255.255.255.0"/>
+    <interface hosts="icu_AccessPoint" address="10.1.0.2" netmask="255.255.255.0"/>
+    
+    <interface hosts="ventilator_ICU_1" address="10.1.0.10" netmask="255.255.255.0"/>
+    <interface hosts="ventilator_ICU_2" address="10.1.0.11" netmask="255.255.255.0"/>
+    <interface hosts="ventilator_ICU_3" address="10.1.0.12" netmask="255.255.255.0"/>
+    <interface hosts="ventilator_ICU_4" address="10.1.0.13" netmask="255.255.255.0"/>
+    <interface hosts="ventilator_ICU_5" address="10.1.0.14" netmask="255.255.255.0"/>
+    
+    <interface hosts="ecg_ICU_1" address="10.1.0.20" netmask="255.255.255.0"/>
+    <interface hosts="ecg_ICU_2" address="10.1.0.21" netmask="255.255.255.0"/>
+    <interface hosts="ecg_ICU_3" address="10.1.0.22" netmask="255.255.255.0"/>
+    <interface hosts="ecg_ICU_4" address="10.1.0.23" netmask="255.255.255.0"/>
+    <interface hosts="ecg_ICU_5" address="10.1.0.24" netmask="255.255.255.0"/>
+    
+    <interface hosts="multiParam_ICU_1" address="10.1.0.30" netmask="255.255.255.0"/>
+    <interface hosts="multiParam_ICU_2" address="10.1.0.31" netmask="255.255.255.0"/>
+    <interface hosts="multiParam_ICU_3" address="10.1.0.32" netmask="255.255.255.0"/>
+    <interface hosts="multiParam_ICU_4" address="10.1.0.33" netmask="255.255.255.0"/>
+    <interface hosts="multiParam_ICU_5" address="10.1.0.34" netmask="255.255.255.0"/>
+    
+    <interface hosts="infusionPump_ICU_1" address="10.1.0.40" netmask="255.255.255.0"/>
+    <interface hosts="infusionPump_ICU_2" address="10.1.0.41" netmask="255.255.255.0"/>
+    <interface hosts="infusionPump_ICU_3" address="10.1.0.42" netmask="255.255.255.0"/>
+    <interface hosts="infusionPump_ICU_4" address="10.1.0.43" netmask="255.255.255.0"/>
+    <interface hosts="infusionPump_ICU_5" address="10.1.0.44" netmask="255.255.255.0"/>
+    
+    <interface hosts="bp_ICU_1" address="10.1.0.50" netmask="255.255.255.0"/>
+    <interface hosts="bp_ICU_2" address="10.1.0.51" netmask="255.255.255.0"/>
+    <interface hosts="bp_ICU_3" address="10.1.0.52" netmask="255.255.255.0"/>
+    <interface hosts="bp_ICU_4" address="10.1.0.53" netmask="255.255.255.0"/>
+    <interface hosts="bp_ICU_5" address="10.1.0.54" netmask="255.255.255.0"/>
+    
+    <interface hosts="compromised_ICU" address="10.1.0.99" netmask="255.255.255.0"/>
+
+    <!-- ==================== EMERGENCY ROOM (10.2.0.0/24) ==================== -->
+    <interface hosts="er_Switch" address="10.2.0.1" netmask="255.255.255.0"/>
+    <interface hosts="er_AccessPoint" address="10.2.0.2" netmask="255.255.255.0"/>
+    
+    <interface hosts="defibrillator_ER_1" address="10.2.0.10" netmask="255.255.255.0"/>
+    <interface hosts="defibrillator_ER_2" address="10.2.0.11" netmask="255.255.255.0"/>
+    <interface hosts="defibrillator_ER_3" address="10.2.0.12" netmask="255.255.255.0"/>
+    <interface hosts="defibrillator_ER_4" address="10.2.0.13" netmask="255.255.255.0"/>
+    
+    <interface hosts="ecg_ER_1" address="10.2.0.20" netmask="255.255.255.0"/>
+    <interface hosts="ecg_ER_2" address="10.2.0.21" netmask="255.255.255.0"/>
+    <interface hosts="ecg_ER_3" address="10.2.0.22" netmask="255.255.255.0"/>
+    <interface hosts="ecg_ER_4" address="10.2.0.23" netmask="255.255.255.0"/>
+    
+    <interface hosts="vitalSigns_ER_1" address="10.2.0.30" netmask="255.255.255.0"/>
+    <interface hosts="vitalSigns_ER_2" address="10.2.0.31" netmask="255.255.255.0"/>
+    <interface hosts="vitalSigns_ER_3" address="10.2.0.32" netmask="255.255.255.0"/>
+    <interface hosts="vitalSigns_ER_4" address="10.2.0.33" netmask="255.255.255.0"/>
+    
+    <interface hosts="ultrasound_ER_1" address="10.2.0.40" netmask="255.255.255.0"/>
+    <interface hosts="ultrasound_ER_2" address="10.2.0.41" netmask="255.255.255.0"/>
+    
+    <interface hosts="oxygen_ER_1" address="10.2.0.50" netmask="255.255.255.0"/>
+    <interface hosts="oxygen_ER_2" address="10.2.0.51" netmask="255.255.255.0"/>
+    <interface hosts="oxygen_ER_3" address="10.2.0.52" netmask="255.255.255.0"/>
+    
+    <interface hosts="infusionPump_ER_1" address="10.2.0.60" netmask="255.255.255.0"/>
+    <interface hosts="infusionPump_ER_2" address="10.2.0.61" netmask="255.255.255.0"/>
+    <interface hosts="infusionPump_ER_3" address="10.2.0.62" netmask="255.255.255.0"/>
+    
+    <interface hosts="compromised_ER" address="10.2.0.99" netmask="255.255.255.0"/>
+
+    <!-- ==================== GENERAL WARD (10.3.0.0/24) ==================== -->
+    <interface hosts="ward_Switch" address="10.3.0.1" netmask="255.255.255.0"/>
+    <interface hosts="ward_AccessPoint" address="10.3.0.2" netmask="255.255.255.0"/>
+    
+    <interface hosts="patientMonitor_Ward_1" address="10.3.0.10" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitor_Ward_2" address="10.3.0.11" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitor_Ward_3" address="10.3.0.12" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitor_Ward_4" address="10.3.0.13" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitor_Ward_5" address="10.3.0.14" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitor_Ward_6" address="10.3.0.15" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitor_Ward_7" address="10.3.0.16" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitor_Ward_8" address="10.3.0.17" netmask="255.255.255.0"/>
+    
+    <interface hosts="tempSensor_Ward_1" address="10.3.0.20" netmask="255.255.255.0"/>
+    <interface hosts="tempSensor_Ward_2" address="10.3.0.21" netmask="255.255.255.0"/>
+    <interface hosts="tempSensor_Ward_3" address="10.3.0.22" netmask="255.255.255.0"/>
+    <interface hosts="tempSensor_Ward_4" address="10.3.0.23" netmask="255.255.255.0"/>
+    
+    <interface hosts="heartRate_Ward_1" address="10.3.0.30" netmask="255.255.255.0"/>
+    <interface hosts="heartRate_Ward_2" address="10.3.0.31" netmask="255.255.255.0"/>
+    <interface hosts="heartRate_Ward_3" address="10.3.0.32" netmask="255.255.255.0"/>
+    <interface hosts="heartRate_Ward_4" address="10.3.0.33" netmask="255.255.255.0"/>
+    
+    <interface hosts="glucose_Ward_1" address="10.3.0.40" netmask="255.255.255.0"/>
+    <interface hosts="glucose_Ward_2" address="10.3.0.41" netmask="255.255.255.0"/>
+    
+    <interface hosts="respiration_Ward_1" address="10.3.0.50" netmask="255.255.255.0"/>
+    <interface hosts="respiration_Ward_2" address="10.3.0.51" netmask="255.255.255.0"/>
+    
+    <interface hosts="compromised_Ward" address="10.3.0.99" netmask="255.255.255.0"/>
+
+    <!-- ==================== OPERATING ROOM (10.4.0.0/24) ==================== -->
+    <interface hosts="or_Switch" address="10.4.0.1" netmask="255.255.255.0"/>
+    <interface hosts="or_AccessPoint" address="10.4.0.2" netmask="255.255.255.0"/>
+    
+    <interface hosts="anesthesia_OR_1" address="10.4.0.10" netmask="255.255.255.0"/>
+    <interface hosts="anesthesia_OR_2" address="10.4.0.11" netmask="255.255.255.0"/>
+    <interface hosts="anesthesia_OR_3" address="10.4.0.12" netmask="255.255.255.0"/>
+    
+    <interface hosts="surgicalMonitor_OR_1" address="10.4.0.20" netmask="255.255.255.0"/>
+    <interface hosts="surgicalMonitor_OR_2" address="10.4.0.21" netmask="255.255.255.0"/>
+    <interface hosts="surgicalMonitor_OR_3" address="10.4.0.22" netmask="255.255.255.0"/>
+    
+    <interface hosts="vitalSigns_OR_1" address="10.4.0.30" netmask="255.255.255.0"/>
+    <interface hosts="vitalSigns_OR_2" address="10.4.0.31" netmask="255.255.255.0"/>
+    
+    <interface hosts="electrosurgical_OR_1" address="10.4.0.40" netmask="255.255.255.0"/>
+    <interface hosts="electrosurgical_OR_2" address="10.4.0.41" netmask="255.255.255.0"/>
+
+    <!-- ==================== DATA CENTER (10.100.0.0/24) ==================== -->
+    <interface hosts="dc_Switch" address="10.100.0.1" netmask="255.255.255.0"/>
+    <interface hosts="mqttBroker" address="10.100.0.10" netmask="255.255.255.0"/>
+    <interface hosts="medicalDataServer" address="10.100.0.11" netmask="255.255.255.0"/>
+    <interface hosts="databaseServer" address="10.100.0.12" netmask="255.255.255.0"/>
+    <interface hosts="backupServer" address="10.100.0.13" netmask="255.255.255.0"/>
+    <interface hosts="pacs_Server" address="10.100.0.14" netmask="255.255.255.0"/>
+    <interface hosts="analyticsServer" address="10.100.0.15" netmask="255.255.255.0"/>
+    <interface hosts="authServer" address="10.100.0.16" netmask="255.255.255.0"/>
+    <interface hosts="logServer" address="10.100.0.17" netmask="255.255.255.0"/>
+    <interface hosts="hl7_Server" address="10.100.0.18" netmask="255.255.255.0"/>
+    <interface hosts="apiGateway" address="10.100.0.19" netmask="255.255.255.0"/>
+
+    <!-- ==================== EXTERNAL ATTACKERS (192.168.100.0/24) ==================== -->
+    <interface hosts="attacker_DDoS" address="192.168.100.10" netmask="255.255.255.0"/>
+    <interface hosts="attacker_Ransomware" address="192.168.100.20" netmask="255.255.255.0"/>
+
+    <!-- ==================== ROUTING ==================== -->
+    <route hosts="*" destination="*" netmask="*" gateway="coreRouter" metric="1"/>
+</config>

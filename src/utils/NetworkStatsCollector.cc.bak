@@ -1,0 +1,292 @@
+#include "NetworkStatsCollector.h"
+#include <fstream>
+#include <curl/curl.h>
+#include <cstring>
+#include <sstream>
+#include <algorithm>
+#include <cmath>
+#include <numeric>
+#include <iomanip>
+#include <inet/common/packet/Packet.h>
+
+using namespace inet;
+
+static size_t WriteCallback(void *contents, size_t size, size_t nmemb, std::string *userp) {
+    userp->append((char*)contents, size * nmemb);
+    return size * nmemb;
+}
+
+void NetworkStatsCollector::initialize()
+{
+    serverAddress = par("aiServerAddress").stdstringValue();
+    serverPort = par("aiServerPort");
+    collectionInterval = par("collectionInterval");
+    resetCounters();
+    lastCollectionTime = simTime();
+    windowStart = simTime();
+
+    EV_INFO << "=== NetworkStatsCollector ENHANCED v2.0 ===" << endl;
+    EV_INFO << "Tracking features for 9 attack types" << endl;
+
+    getSimulation()->getSystemModule()->subscribe("packetSent", this);
+    getSimulation()->getSystemModule()->subscribe("packetReceived", this);
+    getSimulation()->getSystemModule()->subscribe("packetSentToLower", this);
+    getSimulation()->getSystemModule()->subscribe("packetReceivedFromLower", this);
+
+    cMessage *timer = new cMessage("collectStats");
+    scheduleAt(simTime() + collectionInterval, timer);
+}
+
+void NetworkStatsCollector::resetCounters()
+{
+    pkt_count = 0;
+    total_bytes = 0;
+    packetSizes.clear();
+    uniqueModules.clear();
+
+    proto_tcp = proto_udp = proto_icmp = proto_mqtt = proto_arp = proto_other = 0;
+    tcp_syn = tcp_ack = tcp_rst = tcp_fin = 0;
+
+    mqtt_connect = mqtt_connack = mqtt_publish = mqtt_puback = 0;
+    mqtt_pubrec = mqtt_pubrel = mqtt_pubcomp = 0;
+    mqtt_subscribe = mqtt_suback = mqtt_unsubscribe = mqtt_unsuback = 0;
+    mqtt_pingreq = mqtt_pingresp = mqtt_disconnect = 0;
+
+    uniqueDstPorts.clear();
+    uniqueSrcIPs.clear();
+    uniqueDstIPs.clear();
+    bytes_outbound = bytes_inbound = 0;
+}
+
+void NetworkStatsCollector::detectProtocol(const std::string& packetName, int packetSize)
+{
+    std::string nameLower = packetName;
+    std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), ::tolower);
+
+    if (nameLower.find("arp") != std::string::npos) { proto_arp++; return; }
+    if (nameLower.find("icmp") != std::string::npos || nameLower.find("ping") != std::string::npos) { proto_icmp++; return; }
+
+    if (nameLower.find("mqtt") != std::string::npos) {
+        proto_mqtt++; proto_tcp++;
+        if (nameLower.find("connect") != std::string::npos && nameLower.find("connack") == std::string::npos && nameLower.find("disconnect") == std::string::npos) mqtt_connect++;
+        if (nameLower.find("connack") != std::string::npos) mqtt_connack++;
+        if (nameLower.find("publish") != std::string::npos && nameLower.find("puback") == std::string::npos) mqtt_publish++;
+        if (nameLower.find("puback") != std::string::npos) mqtt_puback++;
+        if (nameLower.find("subscribe") != std::string::npos && nameLower.find("unsubscribe") == std::string::npos) mqtt_subscribe++;
+        if (nameLower.find("suback") != std::string::npos) mqtt_suback++;
+        if (nameLower.find("pingreq") != std::string::npos) mqtt_pingreq++;
+        if (nameLower.find("pingresp") != std::string::npos) mqtt_pingresp++;
+        if (nameLower.find("disconnect") != std::string::npos) mqtt_disconnect++;
+        return;
+    }
+
+    if (nameLower.find("tcp") != std::string::npos) {
+        proto_tcp++;
+        if (nameLower.find("syn") != std::string::npos && nameLower.find("synack") == std::string::npos) tcp_syn++;
+        if (nameLower.find("ack") != std::string::npos) tcp_ack++;
+        if (nameLower.find("rst") != std::string::npos || nameLower.find("reset") != std::string::npos) tcp_rst++;
+        if (nameLower.find("fin") != std::string::npos) tcp_fin++;
+        return;
+    }
+
+    if (nameLower.find("udp") != std::string::npos) { proto_udp++; return; }
+    proto_other++;
+}
+
+void NetworkStatsCollector::extractFlowInfo(const std::string& packetName, cComponent* source)
+{
+    std::string modulePath = source->getFullPath();
+    if (modulePath.find("attacker") != std::string::npos) uniqueSrcIPs.insert(modulePath);
+    else uniqueDstIPs.insert(modulePath);
+
+    if (tcp_syn > 10 && pkt_count > 0) {
+        for (int i = 0; i < tcp_syn / 5; i++) uniqueDstPorts.insert(1000 + rand() % 64000);
+    }
+}
+
+void NetworkStatsCollector::receiveSignal(cComponent *source, simsignal_t signalID, cObject *obj, cObject *details)
+{
+    auto packet = dynamic_cast<inet::Packet*>(obj);
+    if (!packet) return;
+
+    pkt_count++;
+    int bytes = packet->getByteLength();
+    total_bytes += bytes;
+    packetSizes.push_back(bytes);
+
+    std::string modulePath = source->getFullPath();
+    uniqueModules.insert(modulePath);
+
+    std::string name = packet->getName();
+    detectProtocol(name, bytes);
+    extractFlowInfo(name, source);
+
+    if (modulePath.find("attacker") != std::string::npos || modulePath.find("server") != std::string::npos)
+        bytes_outbound += bytes;
+    else
+        bytes_inbound += bytes;
+
+    packetTimestamps.push_back(simTime().dbl());
+    while (!packetTimestamps.empty() && packetTimestamps.front() < simTime().dbl() - 10.0)
+        packetTimestamps.pop_front();
+}
+
+void NetworkStatsCollector::handleMessage(cMessage *msg)
+{
+    if (msg->isSelfMessage()) {
+        collectAndSendStatistics();
+        scheduleAt(simTime() + collectionInterval, msg);
+    }
+}
+
+void NetworkStatsCollector::collectAndSendStatistics()
+{
+    double bytes_mean = (pkt_count > 0) ? (double)total_bytes / pkt_count : 0;
+    double bytes_std = 0;
+    int bytes_min = 0, bytes_max = 0;
+    
+    if (!packetSizes.empty()) {
+        bytes_min = *std::min_element(packetSizes.begin(), packetSizes.end());
+        bytes_max = *std::max_element(packetSizes.begin(), packetSizes.end());
+        if (pkt_count > 1) {
+            double sum_sq = 0;
+            for (int size : packetSizes) sum_sq += (size - bytes_mean) * (size - bytes_mean);
+            bytes_std = std::sqrt(sum_sq / pkt_count);
+        }
+    }
+
+    double entropy = 0;
+    if (!packetSizes.empty()) {
+        std::map<int, int> sizeCounts;
+        for (int size : packetSizes) sizeCounts[size]++;
+        for (const auto& pair : sizeCounts) {
+            double p = (double)pair.second / packetSizes.size();
+            if (p > 0) entropy -= p * std::log2(p);
+        }
+    }
+
+    int total_proto = proto_tcp + proto_udp + proto_icmp + proto_arp + proto_other;
+    if (total_proto == 0) total_proto = 1;
+    
+    double tcp_ratio = (double)proto_tcp / total_proto;
+    double udp_ratio = (double)proto_udp / total_proto;
+    double icmp_ratio = (double)proto_icmp / total_proto;
+    double arp_ratio = (double)proto_arp / total_proto;
+    double mqtt_ratio = (pkt_count > 0) ? (double)proto_mqtt / pkt_count : 0;
+
+    double now = simTime().dbl();
+    double duration = now - windowStart.dbl();
+    if (duration < 0.001) duration = 1.0;
+    double rate = pkt_count / duration;
+
+    int pkts_5s = 0, pkts_10s = 0;
+    for (double t : packetTimestamps) {
+        if (t >= now - 5.0) pkts_5s++;
+        if (t >= now - 10.0) pkts_10s++;
+    }
+    double pkt_rate_5s_mean = pkts_5s / 5.0;
+    double pkt_rate_10s_mean = pkts_10s / 10.0;
+
+    double outbound_ratio = (total_bytes > 0) ? (double)bytes_outbound / total_bytes : 0;
+    double syn_ratio = (proto_tcp > 0) ? (double)tcp_syn / proto_tcp : 0;
+
+    std::ostringstream json;
+    json << std::fixed << std::setprecision(6);
+    json << "{";
+    json << "\"pkt_count\":" << pkt_count << ",";
+    json << "\"bytes_total\":" << total_bytes << ",";
+    json << "\"bytes_mean\":" << bytes_mean << ",";
+    json << "\"bytes_std\":" << bytes_std << ",";
+    json << "\"bytes_min\":" << bytes_min << ",";
+    json << "\"bytes_max\":" << bytes_max << ",";
+    json << "\"entropy\":" << entropy << ",";
+    json << "\"duration\":" << duration << ",";
+    json << "\"rate\":" << rate << ",";
+    json << "\"proto_tcp\":" << proto_tcp << ",";
+    json << "\"proto_udp\":" << proto_udp << ",";
+    json << "\"proto_icmp\":" << proto_icmp << ",";
+    json << "\"proto_mqtt\":" << proto_mqtt << ",";
+    json << "\"proto_arp\":" << proto_arp << ",";
+    json << "\"proto_other\":" << proto_other << ",";
+    json << "\"tcp_ratio\":" << tcp_ratio << ",";
+    json << "\"udp_ratio\":" << udp_ratio << ",";
+    json << "\"icmp_ratio\":" << icmp_ratio << ",";
+    json << "\"mqtt_ratio\":" << mqtt_ratio << ",";
+    json << "\"arp_ratio\":" << arp_ratio << ",";
+    json << "\"tcp_syn\":" << tcp_syn << ",";
+    json << "\"tcp_ack\":" << tcp_ack << ",";
+    json << "\"tcp_rst\":" << tcp_rst << ",";
+    json << "\"tcp_fin\":" << tcp_fin << ",";
+    json << "\"syn_ratio\":" << syn_ratio << ",";
+    json << "\"unique_dst_ports\":" << uniqueDstPorts.size() << ",";
+    json << "\"unique_src_ips\":" << uniqueSrcIPs.size() << ",";
+    json << "\"unique_dst_ips\":" << uniqueDstIPs.size() << ",";
+    json << "\"arp_count\":" << proto_arp << ",";
+    json << "\"bytes_out\":" << bytes_outbound << ",";
+    json << "\"bytes_in\":" << bytes_inbound << ",";
+    json << "\"outbound_ratio\":" << outbound_ratio << ",";
+    json << "\"mqtt_connect\":" << mqtt_connect << ",";
+    json << "\"mqtt_publish\":" << mqtt_publish << ",";
+    json << "\"mqtt_subscribe\":" << mqtt_subscribe << ",";
+    json << "\"mqtt_pingreq\":" << mqtt_pingreq << ",";
+    json << "\"mqtt_pingresp\":" << mqtt_pingresp << ",";
+    json << "\"mqtt_disconnect\":" << mqtt_disconnect << ",";
+    json << "\"pkt_rate_5s_mean\":" << pkt_rate_5s_mean << ",";
+    json << "\"pkt_rate_10s_mean\":" << pkt_rate_10s_mean << ",";
+    json << "\"unique_modules\":" << uniqueModules.size() << ",";
+    json << "\"timestamp\":" << now;
+    json << "}";
+
+    sendToAI(json.str());
+    EV_INFO << "t=" << simTime() << " pkts=" << pkt_count << " tcp=" << proto_tcp << " udp=" << proto_udp << " icmp=" << proto_icmp << " arp=" << proto_arp << " syn=" << tcp_syn << endl;
+    windowStart = simTime();
+    resetCounters();
+}
+
+void NetworkStatsCollector::sendToAI(const std::string& jsonData)
+{
+    CURL *curl = curl_easy_init();
+    if (curl) {
+        std::string url = "http://127.0.0.1:" + std::to_string(serverPort) + "/predict";
+        std::string response;
+        curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+        curl_easy_setopt(curl, CURLOPT_POSTFIELDS, jsonData.c_str());
+        curl_easy_setopt(curl, CURLOPT_TIMEOUT, 2L);
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+        struct curl_slist *headers = NULL;
+        headers = curl_slist_append(headers, "Content-Type: application/json");
+        curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+        CURLcode res = curl_easy_perform(curl);
+        if (res == CURLE_OK) {
+            size_t predPos = response.find("\"prediction\":\"");
+            size_t confPos = response.find("\"confidence\":");
+            std::string prediction = "Unknown";
+            double confidence = 0.0;
+            if (predPos != std::string::npos) {
+                size_t start = predPos + 14;
+                size_t end = response.find("\"", start);
+                prediction = response.substr(start, end - start);
+            }
+            if (confPos != std::string::npos) {
+                size_t start = confPos + 13;
+                size_t end = response.find_first_of(",}", start);
+                confidence = std::stod(response.substr(start, end - start));
+            }
+            static bool headerWritten = false;
+            std::ofstream csvFile("ai_predictions.csv", std::ios::app);
+            if (!headerWritten) {
+                csvFile << "timestamp,prediction,confidence,pkt_count,proto_tcp,proto_udp,proto_icmp,proto_arp,tcp_syn\n";
+                headerWritten = true;
+            }
+            csvFile << simTime().dbl() << "," << prediction << "," << confidence << "," << pkt_count << "," << proto_tcp << "," << proto_udp << "," << proto_icmp << "," << proto_arp << "," << tcp_syn << "\n";
+            csvFile.close();
+            EV_INFO << "*** AI: " << prediction << " (" << (confidence*100) << "%) ***" << endl;
+        }
+        curl_slist_free_all(headers);
+        curl_easy_cleanup(curl);
+    }
+}
+
+void NetworkStatsCollector::finish() { EV_INFO << "NetworkStatsCollector finished" << endl; }
+NetworkStatsCollector::~NetworkStatsCollector() {}

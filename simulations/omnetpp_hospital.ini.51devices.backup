@@ -1,0 +1,288 @@
+[General]
+network = HospitalNetwork
+sim-time-limit = 120s
+**.debug = false
+**.crcMode = "computed"
+
+# ========================================================================
+# IP ADDRESS CONFIGURATION - 51 NODES
+# ========================================================================
+
+# Network Configurator
+*.configurator.config = xmldoc("hospital_network_config.xml")
+
+# ========================================================================
+# WING A - ICU (Subnet: 10.1.0.0/24)
+# ========================================================================
+
+*.wingA_AccessPoint.wlan[*].mgmt.ssid = "Hospital_ICU"
+*.wingA_AccessPoint.wlan[*].radio.transmitter.power = 2mW
+
+# Ventilators
+*.ventilatorA1.numApps = 1
+*.ventilatorA1.app[0].typename = "UdpBasicApp"
+*.ventilatorA1.app[0].destAddresses = "medicalDataServer"
+*.ventilatorA1.app[0].destPort = 5000
+*.ventilatorA1.app[0].messageLength = 250B
+*.ventilatorA1.app[0].sendInterval = exponential(1s)
+*.ventilatorA1.app[0].startTime = 1s
+
+*.ventilatorA2.numApps = 1
+*.ventilatorA2.app[0].typename = "UdpBasicApp"
+*.ventilatorA2.app[0].destAddresses = "medicalDataServer"
+*.ventilatorA2.app[0].destPort = 5000
+*.ventilatorA2.app[0].messageLength = 250B
+*.ventilatorA2.app[0].sendInterval = exponential(1s)
+*.ventilatorA2.app[0].startTime = 1s
+
+*.ventilatorA3.numApps = 1
+*.ventilatorA3.app[0].typename = "UdpBasicApp"
+*.ventilatorA3.app[0].destAddresses = "medicalDataServer"
+*.ventilatorA3.app[0].destPort = 5000
+*.ventilatorA3.app[0].messageLength = 250B
+*.ventilatorA3.app[0].sendInterval = exponential(1s)
+*.ventilatorA3.app[0].startTime = 1s
+
+# ECG Monitors (Critical - use MQTT)
+*.ecgMonitorA1.numApps = 1
+*.ecgMonitorA1.app[0].typename = "TcpBasicClientApp"
+*.ecgMonitorA1.app[0].connectAddress = "mqttBroker"
+*.ecgMonitorA1.app[0].connectPort = 1883
+*.ecgMonitorA1.app[0].numRequestsPerSession = 100
+*.ecgMonitorA1.app[0].requestLength = 200B
+*.ecgMonitorA1.app[0].thinkTime = 0.5s
+*.ecgMonitorA1.app[0].startTime = 2s
+
+*.ecgMonitorA2.numApps = 1
+*.ecgMonitorA2.app[0].typename = "TcpBasicClientApp"
+*.ecgMonitorA2.app[0].connectAddress = "mqttBroker"
+*.ecgMonitorA2.app[0].connectPort = 1883
+*.ecgMonitorA2.app[0].numRequestsPerSession = 100
+*.ecgMonitorA2.app[0].requestLength = 200B
+*.ecgMonitorA2.app[0].thinkTime = 0.5s
+*.ecgMonitorA2.app[0].startTime = 2s
+
+*.ecgMonitorA3.numApps = 1
+*.ecgMonitorA3.app[0].typename = "TcpBasicClientApp"
+*.ecgMonitorA3.app[0].connectAddress = "mqttBroker"
+*.ecgMonitorA3.app[0].connectPort = 1883
+*.ecgMonitorA3.app[0].numRequestsPerSession = 100
+*.ecgMonitorA3.app[0].requestLength = 200B
+*.ecgMonitorA3.app[0].thinkTime = 0.5s
+*.ecgMonitorA3.app[0].startTime = 2s
+
+# Infusion Pumps
+*.infusionPumpA*.numApps = 1
+*.infusionPumpA*.app[0].typename = "UdpBasicApp"
+*.infusionPumpA*.app[0].destAddresses = "medicalDataServer"
+*.infusionPumpA*.app[0].destPort = 5000
+*.infusionPumpA*.app[0].messageLength = 150B
+*.infusionPumpA*.app[0].sendInterval = 2s
+*.infusionPumpA*.app[0].startTime = uniform(1s, 3s)
+
+# Blood Pressure Monitors
+*.bloodPressureA*.numApps = 1
+*.bloodPressureA*.app[0].typename = "TcpBasicClientApp"
+*.bloodPressureA*.app[0].connectAddress = "mqttBroker"
+*.bloodPressureA*.app[0].connectPort = 1883
+*.bloodPressureA*.app[0].numRequestsPerSession = 50
+*.bloodPressureA*.app[0].requestLength = 150B
+*.bloodPressureA*.app[0].thinkTime = 1s
+*.bloodPressureA*.app[0].startTime = 2s
+
+# Patient Monitors
+*.patientMonitorA*.numApps = 1
+*.patientMonitorA*.app[0].typename = "UdpBasicApp"
+*.patientMonitorA*.app[0].destAddresses = "medicalDataServer"
+*.patientMonitorA*.app[0].destPort = 5000
+*.patientMonitorA*.app[0].messageLength = 300B
+*.patientMonitorA*.app[0].sendInterval = 0.5s
+*.patientMonitorA*.app[0].startTime = 1s
+
+# Oxygen Sensors
+*.oxygenSensorA*.numApps = 1
+*.oxygenSensorA*.app[0].typename = "UdpBasicApp"
+*.oxygenSensorA*.app[0].destAddresses = "medicalDataServer"
+*.oxygenSensorA*.app[0].destPort = 5000
+*.oxygenSensorA*.app[0].messageLength = 80B
+*.oxygenSensorA*.app[0].sendInterval = 1s
+*.oxygenSensorA*.app[0].startTime = 1s
+
+# ========================================================================
+# WING B - General Ward (Subnet: 10.2.0.0/24)
+# ========================================================================
+
+*.wingB_AccessPoint.wlan[*].mgmt.ssid = "Hospital_GeneralWard"
+*.wingB_AccessPoint.wlan[*].radio.transmitter.power = 2mW
+
+# Heart Rate Monitors
+*.heartRateB*.numApps = 1
+*.heartRateB*.app[0].typename = "UdpBasicApp"
+*.heartRateB*.app[0].destAddresses = "medicalDataServer"
+*.heartRateB*.app[0].destPort = 5000
+*.heartRateB*.app[0].messageLength = 100B
+*.heartRateB*.app[0].sendInterval = 1s
+*.heartRateB*.app[0].startTime = uniform(1s, 3s)
+
+# Temperature Sensors
+*.temperatureB*.numApps = 1
+*.temperatureB*.app[0].typename = "UdpBasicApp"
+*.temperatureB*.app[0].destAddresses = "medicalDataServer"
+*.temperatureB*.app[0].destPort = 5000
+*.temperatureB*.app[0].messageLength = 50B
+*.temperatureB*.app[0].sendInterval = 5s
+*.temperatureB*.app[0].startTime = uniform(1s, 5s)
+
+# Glucose Monitors
+*.glucoseMonitorB*.numApps = 1
+*.glucoseMonitorB*.app[0].typename = "UdpBasicApp"
+*.glucoseMonitorB*.app[0].destAddresses = "medicalDataServer"
+*.glucoseMonitorB*.app[0].destPort = 5000
+*.glucoseMonitorB*.app[0].messageLength = 120B
+*.glucoseMonitorB*.app[0].sendInterval = 10s
+*.glucoseMonitorB*.app[0].startTime = uniform(1s, 5s)
+
+# Blood Pressure
+*.bloodPressureB*.numApps = 1
+*.bloodPressureB*.app[0].typename = "UdpBasicApp"
+*.bloodPressureB*.app[0].destAddresses = "medicalDataServer"
+*.bloodPressureB*.app[0].destPort = 5000
+*.bloodPressureB*.app[0].messageLength = 150B
+*.bloodPressureB*.app[0].sendInterval = 2s
+*.bloodPressureB*.app[0].startTime = uniform(1s, 3s)
+
+# Respiration Sensors
+*.respirationB*.numApps = 1
+*.respirationB*.app[0].typename = "UdpBasicApp"
+*.respirationB*.app[0].destAddresses = "medicalDataServer"
+*.respirationB*.app[0].destPort = 5000
+*.respirationB*.app[0].messageLength = 90B
+*.respirationB*.app[0].sendInterval = 1s
+*.respirationB*.app[0].startTime = uniform(1s, 3s)
+
+# ========================================================================
+# WING C - Emergency Room (Subnet: 10.3.0.0/24)
+# ========================================================================
+
+*.wingC_AccessPoint.wlan[*].mgmt.ssid = "Hospital_EmergencyRoom"
+*.wingC_AccessPoint.wlan[*].radio.transmitter.power = 2mW
+
+# ECG Monitors
+*.ecgMonitorC*.numApps = 1
+*.ecgMonitorC*.app[0].typename = "TcpBasicClientApp"
+*.ecgMonitorC*.app[0].connectAddress = "mqttBroker"
+*.ecgMonitorC*.app[0].connectPort = 1883
+*.ecgMonitorC*.app[0].numRequestsPerSession = 100
+*.ecgMonitorC*.app[0].requestLength = 200B
+*.ecgMonitorC*.app[0].thinkTime = 0.5s
+*.ecgMonitorC*.app[0].startTime = 2s
+
+# Defibrillators
+*.defibrilatorC*.numApps = 1
+*.defibrilatorC*.app[0].typename = "TcpBasicClientApp"
+*.defibrilatorC*.app[0].connectAddress = "medicalDataServer"
+*.defibrilatorC*.app[0].connectPort = 8080
+*.defibrilatorC*.app[0].numRequestsPerSession = 10
+*.defibrilatorC*.app[0].requestLength = 500B
+*.defibrilatorC*.app[0].thinkTime = 10s
+*.defibrilatorC*.app[0].startTime = 5s
+
+# Vital Signs Monitors
+*.vitalSignsC*.numApps = 1
+*.vitalSignsC*.app[0].typename = "UdpBasicApp"
+*.vitalSignsC*.app[0].destAddresses = "medicalDataServer"
+*.vitalSignsC*.app[0].destPort = 5000
+*.vitalSignsC*.app[0].messageLength = 300B
+*.vitalSignsC*.app[0].sendInterval = 0.5s
+*.vitalSignsC*.app[0].startTime = 1s
+
+# Oxygen Sensor
+*.oxygenSensorC1.numApps = 1
+*.oxygenSensorC1.app[0].typename = "UdpBasicApp"
+*.oxygenSensorC1.app[0].destAddresses = "medicalDataServer"
+*.oxygenSensorC1.app[0].destPort = 5000
+*.oxygenSensorC1.app[0].messageLength = 80B
+*.oxygenSensorC1.app[0].sendInterval = 1s
+*.oxygenSensorC1.app[0].startTime = 1s
+
+# Infusion Pump
+*.infusionPumpC1.numApps = 1
+*.infusionPumpC1.app[0].typename = "UdpBasicApp"
+*.infusionPumpC1.app[0].destAddresses = "medicalDataServer"
+*.infusionPumpC1.app[0].destPort = 5000
+*.infusionPumpC1.app[0].messageLength = 150B
+*.infusionPumpC1.app[0].sendInterval = 2s
+*.infusionPumpC1.app[0].startTime = 1s
+
+# Patient Monitors
+*.patientMonitorC*.numApps = 1
+*.patientMonitorC*.app[0].typename = "UdpBasicApp"
+*.patientMonitorC*.app[0].destAddresses = "medicalDataServer"
+*.patientMonitorC*.app[0].destPort = 5000
+*.patientMonitorC*.app[0].messageLength = 300B
+*.patientMonitorC*.app[0].sendInterval = 0.5s
+*.patientMonitorC*.app[0].startTime = 1s
+
+# ========================================================================
+# DATA CENTER SERVERS (Subnet: 10.100.0.0/24)
+# ========================================================================
+
+# MQTT Broker
+*.mqttBroker.numApps = 1
+*.mqttBroker.app[0].typename = "TcpGenericServerApp"
+*.mqttBroker.app[0].localPort = 1883
+
+# Medical Data Server
+*.medicalDataServer.numApps = 1
+*.medicalDataServer.app[0].typename = "UdpSink"
+*.medicalDataServer.app[0].localPort = 5000
+
+# Database Server
+*.databaseServer.numApps = 1
+*.databaseServer.app[0].typename = "TcpGenericServerApp"
+*.databaseServer.app[0].localPort = 3306
+
+# ========================================================================
+# ATTACK SCENARIOS
+# ========================================================================
+
+# Outside Attacker 1 - DDoS Attack
+*.outsideAttacker1.numApps = 1
+*.outsideAttacker1.app[0].typename = "UdpBasicApp"
+*.outsideAttacker1.app[0].destAddresses = "medicalDataServer mqttBroker coreRouter"
+*.outsideAttacker1.app[0].destPort = intuniform(1000, 9000)
+*.outsideAttacker1.app[0].messageLength = intuniform(800, 1400)B
+*.outsideAttacker1.app[0].sendInterval = exponential(0.01s)
+*.outsideAttacker1.app[0].startTime = 30s
+*.outsideAttacker1.app[0].stopTime = 60s
+
+# Outside Attacker 2 - DDoS Attack
+*.outsideAttacker2.numApps = 1
+*.outsideAttacker2.app[0].typename = "UdpBasicApp"
+*.outsideAttacker2.app[0].destAddresses = "medicalDataServer"
+*.outsideAttacker2.app[0].destPort = intuniform(1000, 9000)
+*.outsideAttacker2.app[0].messageLength = intuniform(800, 1400)B
+*.outsideAttacker2.app[0].sendInterval = exponential(0.01s)
+*.outsideAttacker2.app[0].startTime = 35s
+*.outsideAttacker2.app[0].stopTime = 65s
+
+# Inside Attacker 1 - Port Scanning
+*.insideAttacker1.numApps = 1
+*.insideAttacker1.app[0].typename = "UdpBasicApp"
+*.insideAttacker1.app[0].destAddresses = "mqttBroker medicalDataServer"
+*.insideAttacker1.app[0].destPort = intuniform(1, 9000)
+*.insideAttacker1.app[0].messageLength = 50B
+*.insideAttacker1.app[0].sendInterval = 0.1s
+*.insideAttacker1.app[0].startTime = 40s
+*.insideAttacker1.app[0].stopTime = 80s
+
+# Inside Attacker 2 - Data Exfiltration
+*.insideAttacker2.numApps = 1
+*.insideAttacker2.app[0].typename = "UdpBasicApp"
+*.insideAttacker2.app[0].destAddresses = "outsideAttacker1"
+*.insideAttacker2.app[0].destPort = 8080
+*.insideAttacker2.app[0].messageLength = intuniform(1000, 1400)B
+*.insideAttacker2.app[0].sendInterval = 0.5s
+*.insideAttacker2.app[0].startTime = 50s
+*.insideAttacker2.app[0].stopTime = 90s
+

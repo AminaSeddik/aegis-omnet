@@ -1,0 +1,3 @@
+#!/bin/sh
+cd "$(dirname "$0")"
+../out/clang-release/src/MedicalIoTNetwork -n .:../src:../../inet-4.5.4/src "$@"

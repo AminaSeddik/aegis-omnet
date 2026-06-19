@@ -1,0 +1,228 @@
+# =============================================================================
+# AEGIS - 9-Class Training Data Collection v4.0 (35K+ SAMPLES)
+# =============================================================================
+
+[General]
+network = HospitalNetwork
+sim-time-limit = 500s
+**.networkStatsCollector.collectionInterval = 1s
+**.networkStatsCollector.serverAddress = "127.0.0.1"
+**.networkStatsCollector.serverPort = 8000
+
+# Disable ALL attackers by default
+**.attacker_DDoS.numApps = 0
+**.attacker_Ransomware.numApps = 0
+**.attacker_ICMP.numApps = 0
+**.attacker_MQTT.numApps = 0
+**.attacker_ARP.numApps = 0
+
+[Config Benign]
+description = "Normal hospital traffic - no attacks"
+
+[Config DDoS]
+description = "DDoS UDP Flood - extreme volume"
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "medicalDataServer"
+**.attacker_DDoS.app[0].destPort = 80
+**.attacker_DDoS.app[0].messageLength = 1400B
+**.attacker_DDoS.app[0].sendInterval = 0.00005s
+**.attacker_DDoS.app[0].startTime = 5s
+
+[Config DoS]
+description = "DoS UDP Flood - moderate volume"
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "medicalDataServer"
+**.attacker_DDoS.app[0].destPort = 80
+**.attacker_DDoS.app[0].messageLength = 1000B
+**.attacker_DDoS.app[0].sendInterval = 0.0005s
+**.attacker_DDoS.app[0].startTime = 5s
+
+[Config ICMP_Flood]
+description = "ICMP Flood - ping flood attack"
+**.attacker_ICMP.numApps = 1
+**.attacker_ICMP.app[0].typename = "PingApp"
+**.attacker_ICMP.app[0].destAddr = "medicalDataServer"
+**.attacker_ICMP.app[0].packetSize = 1024B
+**.attacker_ICMP.app[0].sendInterval = 0.001s
+**.attacker_ICMP.app[0].startTime = 5s
+
+[Config ARP_Spoofing]
+description = "ARP Spoofing - small packet flood"
+**.attacker_ARP.numApps = 1
+**.attacker_ARP.app[0].typename = "UdpBasicApp"
+**.attacker_ARP.app[0].destAddresses = "firewall"
+**.attacker_ARP.app[0].destPort = 67
+**.attacker_ARP.app[0].messageLength = 28B
+**.attacker_ARP.app[0].sendInterval = 0.0002s
+**.attacker_ARP.app[0].startTime = 5s
+
+[Config MQTT_Attack]
+description = "MQTT Attack - connection flooding and rapid publish"
+# Attacker 1: Connection exhaustion (rapid CONNECT/DISCONNECT)
+**.attacker_MQTT.numApps = 5
+**.attacker_MQTT.app[0..4].typename = "MqttClientApp"
+**.attacker_MQTT.app[0..4].brokerAddress = "mqttBroker"
+**.attacker_MQTT.app[0..4].brokerPort = 1883
+**.attacker_MQTT.app[0..4].clientId = "attacker_" + string(ancestorIndex(0))
+**.attacker_MQTT.app[0..4].publishInterval = 0.1s
+**.attacker_MQTT.app[0..4].publishInterval = 0.05s
+**.attacker_MQTT.app[0..4].publishTopic = "hospital/#"
+**.attacker_MQTT.app[0..4].subscribeTopics = "hospital/+/+,icu/+,emergency/#"
+**.attacker_MQTT.app[0..4].publishQos = 0
+**.attacker_MQTT.app[0..4].startTime = 5s
+
+# Attacker 2: High-frequency publish flood  
+**.attacker_DDoS.numApps = 3
+**.attacker_DDoS.app[0..2].typename = "MqttClientApp"
+**.attacker_DDoS.app[0..2].brokerAddress = "mqttBroker"
+**.attacker_DDoS.app[0..2].brokerPort = 1883
+**.attacker_DDoS.app[0..2].clientId = "flood_" + string(ancestorIndex(0))
+**.attacker_DDoS.app[0..2].publishInterval = 0.01s
+**.attacker_DDoS.app[0..2].publishTopic = "hospital/vitals/flood"
+**.attacker_DDoS.app[0..2].publishQos = 0
+**.attacker_DDoS.app[0..2].startTime = 5s
+
+[Config Ransomware]
+description = "Ransomware - sustained large data transfer"
+**.attacker_Ransomware.numApps = 3
+**.attacker_Ransomware.app[0].typename = "UdpBasicApp"
+**.attacker_Ransomware.app[0].destAddresses = "medicalDataServer"
+**.attacker_Ransomware.app[0].destPort = 445
+**.attacker_Ransomware.app[0].messageLength = 1400B
+**.attacker_Ransomware.app[0].sendInterval = 0.002s
+**.attacker_Ransomware.app[0].startTime = 5s
+**.attacker_Ransomware.app[1].typename = "UdpBasicApp"
+**.attacker_Ransomware.app[1].destAddresses = "databaseServer"
+**.attacker_Ransomware.app[1].destPort = 139
+**.attacker_Ransomware.app[1].messageLength = 1400B
+**.attacker_Ransomware.app[1].sendInterval = 0.002s
+**.attacker_Ransomware.app[1].startTime = 5s
+**.attacker_Ransomware.app[2].typename = "UdpBasicApp"
+**.attacker_Ransomware.app[2].destAddresses = "coreRouter"
+**.attacker_Ransomware.app[2].destPort = 445
+**.attacker_Ransomware.app[2].messageLength = 1400B
+**.attacker_Ransomware.app[2].sendInterval = 0.002s
+**.attacker_Ransomware.app[2].startTime = 5s
+
+[Config Reconnaissance]
+description = "Reconnaissance - port scanning"
+**.attacker_DDoS.numApps = 10
+**.attacker_DDoS.app[*].typename = "UdpBasicApp"
+**.attacker_DDoS.app[*].destAddresses = "medicalDataServer"
+**.attacker_DDoS.app[0].destPort = 21
+**.attacker_DDoS.app[1].destPort = 22
+**.attacker_DDoS.app[2].destPort = 23
+**.attacker_DDoS.app[3].destPort = 25
+**.attacker_DDoS.app[4].destPort = 80
+**.attacker_DDoS.app[5].destPort = 443
+**.attacker_DDoS.app[6].destPort = 3389
+**.attacker_DDoS.app[7].destPort = 8080
+**.attacker_DDoS.app[8].destPort = 1883
+**.attacker_DDoS.app[9].destPort = 5000
+**.attacker_DDoS.app[*].messageLength = 64B
+**.attacker_DDoS.app[*].sendInterval = 0.02s
+**.attacker_DDoS.app[*].startTime = 5s
+
+[Config Data_Exfiltration]
+description = "Data Exfiltration - large outbound transfer"
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "databaseServer"
+**.attacker_DDoS.app[0].destPort = 53
+**.attacker_DDoS.app[0].messageLength = 512B
+**.attacker_DDoS.app[0].sendInterval = 0.001s
+**.attacker_DDoS.app[0].startTime = 5s
+
+# ============================================================
+# MQTT_Attack v2 - UDP Flood targeting MQTT Broker (port 1883)
+# ============================================================
+[Config MQTT_Attack_v2]
+description = "MQTT Attack - UDP flood targeting MQTT broker port 1883"
+extends = Benign
+
+# Attacker floods MQTT broker with UDP packets
+**.attacker_MQTT.numApps = 1
+**.attacker_MQTT.app[0].typename = "UdpBasicApp"
+**.attacker_MQTT.app[0].destAddresses = "mqttBroker"
+**.attacker_MQTT.app[0].destPort = 1883
+**.attacker_MQTT.app[0].messageLength = 64B
+**.attacker_MQTT.app[0].sendInterval = 0.0001s
+**.attacker_MQTT.app[0].startTime = 5s
+
+# Second attacker joins the flood
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "mqttBroker"
+**.attacker_DDoS.app[0].destPort = 1883
+**.attacker_DDoS.app[0].messageLength = 128B
+**.attacker_DDoS.app[0].sendInterval = 0.0001s
+**.attacker_DDoS.app[0].startTime = 5s
+
+# ============================================================
+# MQTT_Attack v3 - AGGRESSIVE UDP Flood targeting MQTT Broker
+# ============================================================
+[Config MQTT_Attack_v3]
+description = "MQTT Attack - Aggressive UDP flood targeting MQTT broker"
+extends = Benign
+
+# Attacker 1: Heavy UDP flood to MQTT broker
+**.attacker_MQTT.numApps = 1
+**.attacker_MQTT.app[0].typename = "UdpBasicApp"
+**.attacker_MQTT.app[0].destAddresses = "mqttBroker"
+**.attacker_MQTT.app[0].destPort = 1883
+**.attacker_MQTT.app[0].messageLength = 64B
+**.attacker_MQTT.app[0].sendInterval = 0.00001s
+**.attacker_MQTT.app[0].startTime = 5s
+
+# Attacker 2: Second flood source
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "mqttBroker"
+**.attacker_DDoS.app[0].destPort = 1883
+**.attacker_DDoS.app[0].messageLength = 64B
+**.attacker_DDoS.app[0].sendInterval = 0.00001s
+**.attacker_DDoS.app[0].startTime = 5s
+
+# Attacker 3: Third flood source
+**.attacker_DoS.numApps = 1
+**.attacker_DoS.app[0].typename = "UdpBasicApp"
+**.attacker_DoS.app[0].destAddresses = "mqttBroker"
+**.attacker_DoS.app[0].destPort = 1883
+**.attacker_DoS.app[0].messageLength = 64B
+**.attacker_DoS.app[0].sendInterval = 0.00001s
+**.attacker_DoS.app[0].startTime = 5s
+
+# Attacker 4: Fourth flood source
+**.attacker_Recon.numApps = 1
+**.attacker_Recon.app[0].typename = "UdpBasicApp"
+**.attacker_Recon.app[0].destAddresses = "mqttBroker"
+**.attacker_Recon.app[0].destPort = 1883
+**.attacker_Recon.app[0].messageLength = 64B
+**.attacker_Recon.app[0].sendInterval = 0.00001s
+**.attacker_Recon.app[0].startTime = 5s
+
+# ============================================================
+# MQTT_Attack v4 - BALANCED (faster sim, correct classification)
+# ============================================================
+[Config MQTT_Attack_v4]
+description = "MQTT Attack - Balanced UDP flood to MQTT broker"
+extends = Benign
+
+# 2 attackers with moderate rate (not too aggressive)
+**.attacker_MQTT.numApps = 1
+**.attacker_MQTT.app[0].typename = "UdpBasicApp"
+**.attacker_MQTT.app[0].destAddresses = "mqttBroker"
+**.attacker_MQTT.app[0].destPort = 1883
+**.attacker_MQTT.app[0].messageLength = 64B
+**.attacker_MQTT.app[0].sendInterval = 0.00005s
+**.attacker_MQTT.app[0].startTime = 5s
+
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "mqttBroker"
+**.attacker_DDoS.app[0].destPort = 1883
+**.attacker_DDoS.app[0].messageLength = 64B
+**.attacker_DDoS.app[0].sendInterval = 0.00005s
+**.attacker_DDoS.app[0].startTime = 5s

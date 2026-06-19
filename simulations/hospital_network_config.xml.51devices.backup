@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <!-- Wing A - ICU (10.1.0.0/24) -->
+    <interface hosts="ventilatorA1" address="10.1.0.10" netmask="255.255.255.0"/>
+    <interface hosts="ventilatorA2" address="10.1.0.11" netmask="255.255.255.0"/>
+    <interface hosts="ventilatorA3" address="10.1.0.12" netmask="255.255.255.0"/>
+    
+    <interface hosts="ecgMonitorA1" address="10.1.0.20" netmask="255.255.255.0"/>
+    <interface hosts="ecgMonitorA2" address="10.1.0.21" netmask="255.255.255.0"/>
+    <interface hosts="ecgMonitorA3" address="10.1.0.22" netmask="255.255.255.0"/>
+    
+    <interface hosts="infusionPumpA1" address="10.1.0.30" netmask="255.255.255.0"/>
+    <interface hosts="infusionPumpA2" address="10.1.0.31" netmask="255.255.255.0"/>
+    <interface hosts="infusionPumpA3" address="10.1.0.32" netmask="255.255.255.0"/>
+    
+    <interface hosts="bloodPressureA1" address="10.1.0.40" netmask="255.255.255.0"/>
+    <interface hosts="bloodPressureA2" address="10.1.0.41" netmask="255.255.255.0"/>
+    
+    <interface hosts="patientMonitorA1" address="10.1.0.50" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitorA2" address="10.1.0.51" netmask="255.255.255.0"/>
+    
+    <interface hosts="oxygenSensorA1" address="10.1.0.60" netmask="255.255.255.0"/>
+    <interface hosts="oxygenSensorA2" address="10.1.0.61" netmask="255.255.255.0"/>
+    
+    <interface hosts="wingA_AccessPoint" address="10.1.0.1" netmask="255.255.255.0"/>
+    
+    <!-- Wing B - General Ward (10.2.0.0/24) -->
+    <interface hosts="heartRateB1" address="10.2.0.10" netmask="255.255.255.0"/>
+    <interface hosts="heartRateB2" address="10.2.0.11" netmask="255.255.255.0"/>
+    <interface hosts="heartRateB3" address="10.2.0.12" netmask="255.255.255.0"/>
+    
+    <interface hosts="temperatureB1" address="10.2.0.20" netmask="255.255.255.0"/>
+    <interface hosts="temperatureB2" address="10.2.0.21" netmask="255.255.255.0"/>
+    <interface hosts="temperatureB3" address="10.2.0.22" netmask="255.255.255.0"/>
+    
+    <interface hosts="glucoseMonitorB1" address="10.2.0.30" netmask="255.255.255.0"/>
+    <interface hosts="glucoseMonitorB2" address="10.2.0.31" netmask="255.255.255.0"/>
+    
+    <interface hosts="bloodPressureB1" address="10.2.0.40" netmask="255.255.255.0"/>
+    <interface hosts="bloodPressureB2" address="10.2.0.41" netmask="255.255.255.0"/>
+    
+    <interface hosts="respirationB1" address="10.2.0.50" netmask="255.255.255.0"/>
+    <interface hosts="respirationB2" address="10.2.0.51" netmask="255.255.255.0"/>
+    
+    <interface hosts="insideAttacker1" address="10.2.0.200" netmask="255.255.255.0"/>
+    <interface hosts="wingB_AccessPoint" address="10.2.0.1" netmask="255.255.255.0"/>
+    
+    <!-- Wing C - Emergency Room (10.3.0.0/24) -->
+    <interface hosts="ecgMonitorC1" address="10.3.0.10" netmask="255.255.255.0"/>
+    <interface hosts="ecgMonitorC2" address="10.3.0.11" netmask="255.255.255.0"/>
+    
+    <interface hosts="defibrilatorC1" address="10.3.0.20" netmask="255.255.255.0"/>
+    <interface hosts="defibrilatorC2" address="10.3.0.21" netmask="255.255.255.0"/>
+    
+    <interface hosts="vitalSignsC1" address="10.3.0.30" netmask="255.255.255.0"/>
+    <interface hosts="vitalSignsC2" address="10.3.0.31" netmask="255.255.255.0"/>
+    
+    <interface hosts="oxygenSensorC1" address="10.3.0.40" netmask="255.255.255.0"/>
+    <interface hosts="infusionPumpC1" address="10.3.0.50" netmask="255.255.255.0"/>
+    
+    <interface hosts="patientMonitorC1" address="10.3.0.60" netmask="255.255.255.0"/>
+    <interface hosts="patientMonitorC2" address="10.3.0.61" netmask="255.255.255.0"/>
+    
+    <interface hosts="insideAttacker2" address="10.3.0.200" netmask="255.255.255.0"/>
+    <interface hosts="wingC_AccessPoint" address="10.3.0.1" netmask="255.255.255.0"/>
+    
+    <!-- Data Center (10.100.0.0/24) -->
+    <interface hosts="mqttBroker" address="10.100.0.10" netmask="255.255.255.0"/>
+    <interface hosts="medicalDataServer" address="10.100.0.20" netmask="255.255.255.0"/>
+    <interface hosts="databaseServer" address="10.100.0.30" netmask="255.255.255.0"/>
+    <interface hosts="backupServer" address="10.100.0.40" netmask="255.255.255.0"/>
+    <interface hosts="analyticsServer" address="10.100.0.50" netmask="255.255.255.0"/>
+    <interface hosts="authenticationServer" address="10.100.0.60" netmask="255.255.255.0"/>
+    <interface hosts="logServer" address="10.100.0.70" netmask="255.255.255.0"/>
+    
+    <!-- Security Infrastructure (10.200.0.0/24) -->
+    <interface hosts="firewall" address="10.200.0.10" netmask="255.255.255.0"/>
+    <interface hosts="idsIps" address="10.200.0.20" netmask="255.255.255.0"/>
+    <interface hosts="securityMonitor" address="10.200.0.30" netmask="255.255.255.0"/>
+    
+    <!-- Attack Nodes -->
+    <interface hosts="outsideAttacker1" address="192.168.100.10" netmask="255.255.255.0"/>
+    <interface hosts="outsideAttacker2" address="192.168.100.11" netmask="255.255.255.0"/>
+    
+    <!-- Core Infrastructure -->
+    <interface hosts="coreRouter" towards="wingA_Switch" address="10.1.0.254" netmask="255.255.255.0"/>
+    <interface hosts="coreRouter" towards="wingB_Switch" address="10.2.0.254" netmask="255.255.255.0"/>
+    <interface hosts="coreRouter" towards="wingC_Switch" address="10.3.0.254" netmask="255.255.255.0"/>
+    <interface hosts="coreRouter" towards="dataCenter_Switch" address="10.100.0.254" netmask="255.255.255.0"/>
+    <interface hosts="coreRouter" towards="security_Switch" address="10.200.0.254" netmask="255.255.255.0"/>
+    <interface hosts="coreRouter" towards="firewall" address="192.168.100.254" netmask="255.255.255.0"/>
+    
+    <!-- Default Routes -->
+    <route hosts="ventilator* ecgMonitor* infusionPump* bloodPressure* patientMonitor* oxygenSensor*" 
+           destination="*" gateway="10.1.0.254"/>
+    <route hosts="heartRate* temperature* glucoseMonitor* respiration*" 
+           destination="*" gateway="10.2.0.254"/>
+    <route hosts="vitalSigns* defibrilator*" 
+           destination="*" gateway="10.3.0.254"/>
+    <route hosts="mqttBroker medicalDataServer databaseServer backupServer analyticsServer authenticationServer logServer" 
+           destination="*" gateway="10.100.0.254"/>
+    <route hosts="idsIps securityMonitor" 
+           destination="*" gateway="10.200.0.254"/>
+    <route hosts="outsideAttacker*" 
+           destination="*" gateway="192.168.100.254"/>
+    <route hosts="insideAttacker1" 
+           destination="*" gateway="10.2.0.254"/>
+    <route hosts="insideAttacker2" 
+           destination="*" gateway="10.3.0.254"/>
+</config>

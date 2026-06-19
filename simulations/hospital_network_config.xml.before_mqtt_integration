@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <!-- Let configurator auto-assign IPs based on topology -->
+    <interface address="10.x.x.x" netmask="255.255.255.0"/>
+</config>

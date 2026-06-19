@@ -1,0 +1,324 @@
+[General]
+network = HospitalNetwork
+sim-time-limit = 300s
+seed-set = ${runnumber}
+
+# Fix datarate mismatch
+**.eth[*].bitrate = 0bps
+
+**.crcMode = "computed"
+**.fcsMode = "computed"
+**.eth[*].mac.fcsMode = "computed"
+**.wlan[*].mac.fcsMode = "computed"
+**.ipv4.*.crcMode = "computed"
+
+# Use automatic IP configuration
+*.configurator.config = xml("<config><interface hosts='**' address='10.x.x.x' netmask='255.x.x.x'/></config>")
+
+# Radio Medium
+*.radioMedium.mediumLimitCache.carrierFrequency = 2.4GHz
+
+# Access Points SSID
+*.icu_AccessPoint.wlan[*].mgmt.ssid = "ICU_Network"
+*.er_AccessPoint.wlan[*].mgmt.ssid = "ER_Network"
+*.ward_AccessPoint.wlan[*].mgmt.ssid = "Ward_Network"
+*.or_AccessPoint.wlan[*].mgmt.ssid = "OR_Network"
+
+# ICU devices
+*.ventilator_ICU_*.wlan[*].agent.defaultSsid = "ICU_Network"
+*.ecg_ICU_*.wlan[*].agent.defaultSsid = "ICU_Network"
+*.multiParam_ICU_*.wlan[*].agent.defaultSsid = "ICU_Network"
+*.infusionPump_ICU_*.wlan[*].agent.defaultSsid = "ICU_Network"
+*.bp_ICU_*.wlan[*].agent.defaultSsid = "ICU_Network"
+*.compromised_ICU.wlan[*].agent.defaultSsid = "ICU_Network"
+
+# ER devices
+*.defibrillator_ER_*.wlan[*].agent.defaultSsid = "ER_Network"
+*.ecg_ER_*.wlan[*].agent.defaultSsid = "ER_Network"
+*.vitalSigns_ER_*.wlan[*].agent.defaultSsid = "ER_Network"
+*.ultrasound_ER_*.wlan[*].agent.defaultSsid = "ER_Network"
+*.oxygen_ER_*.wlan[*].agent.defaultSsid = "ER_Network"
+*.infusionPump_ER_*.wlan[*].agent.defaultSsid = "ER_Network"
+*.compromised_ER.wlan[*].agent.defaultSsid = "ER_Network"
+
+# Ward devices
+*.patientMonitor_Ward_*.wlan[*].agent.defaultSsid = "Ward_Network"
+*.tempSensor_Ward_*.wlan[*].agent.defaultSsid = "Ward_Network"
+*.heartRate_Ward_*.wlan[*].agent.defaultSsid = "Ward_Network"
+*.glucose_Ward_*.wlan[*].agent.defaultSsid = "Ward_Network"
+*.respiration_Ward_*.wlan[*].agent.defaultSsid = "Ward_Network"
+*.compromised_Ward.wlan[*].agent.defaultSsid = "Ward_Network"
+
+# OR devices
+*.anesthesia_OR_*.wlan[*].agent.defaultSsid = "OR_Network"
+*.surgicalMonitor_OR_*.wlan[*].agent.defaultSsid = "OR_Network"
+*.vitalSigns_OR_*.wlan[*].agent.defaultSsid = "OR_Network"
+*.electrosurgical_OR_*.wlan[*].agent.defaultSsid = "OR_Network"
+
+# PCAP Recording
+*.coreRouter.numPcapRecorders = 1
+*.coreRouter.pcapRecorder[0].pcapFile = "results/hospital_ai_training.pcap"
+*.coreRouter.pcapRecorder[0].moduleNamePatterns = "**"
+*.coreRouter.pcapRecorder[0].alwaysFlush = true
+
+# Medical Data Server
+*.medicalDataServer.numApps = 1
+*.medicalDataServer.app[0].typename = "UdpSink"
+*.medicalDataServer.app[0].localPort = 5000
+
+# MQTT Broker
+*.mqttBroker.numApps = 1
+*.mqttBroker.app[0].typename = "TcpSinkApp"
+*.mqttBroker.app[0].localPort = 1883
+
+# ICU Devices Apps
+*.ventilator_ICU_*.numApps = 1
+*.ventilator_ICU_*.app[0].typename = "UdpBasicApp"
+*.ventilator_ICU_*.app[0].destAddresses = "medicalDataServer"
+*.ventilator_ICU_*.app[0].destPort = 5000
+*.ventilator_ICU_*.app[0].messageLength = 180B
+*.ventilator_ICU_*.app[0].sendInterval = 1s
+*.ventilator_ICU_*.app[0].startTime = uniform(1s, 5s)
+
+*.ecg_ICU_*.numApps = 1
+*.ecg_ICU_*.app[0].typename = "UdpBasicApp"
+*.ecg_ICU_*.app[0].destAddresses = "medicalDataServer"
+*.ecg_ICU_*.app[0].destPort = 5000
+*.ecg_ICU_*.app[0].messageLength = 200B
+*.ecg_ICU_*.app[0].sendInterval = 0.5s
+*.ecg_ICU_*.app[0].startTime = uniform(1s, 5s)
+
+*.multiParam_ICU_*.numApps = 1
+*.multiParam_ICU_*.app[0].typename = "UdpBasicApp"
+*.multiParam_ICU_*.app[0].destAddresses = "medicalDataServer"
+*.multiParam_ICU_*.app[0].destPort = 5000
+*.multiParam_ICU_*.app[0].messageLength = 250B
+*.multiParam_ICU_*.app[0].sendInterval = 1s
+*.multiParam_ICU_*.app[0].startTime = uniform(1s, 5s)
+
+*.infusionPump_ICU_*.numApps = 1
+*.infusionPump_ICU_*.app[0].typename = "UdpBasicApp"
+*.infusionPump_ICU_*.app[0].destAddresses = "medicalDataServer"
+*.infusionPump_ICU_*.app[0].destPort = 5000
+*.infusionPump_ICU_*.app[0].messageLength = 100B
+*.infusionPump_ICU_*.app[0].sendInterval = 5s
+*.infusionPump_ICU_*.app[0].startTime = uniform(1s, 5s)
+
+*.bp_ICU_*.numApps = 1
+*.bp_ICU_*.app[0].typename = "UdpBasicApp"
+*.bp_ICU_*.app[0].destAddresses = "medicalDataServer"
+*.bp_ICU_*.app[0].destPort = 5000
+*.bp_ICU_*.app[0].messageLength = 80B
+*.bp_ICU_*.app[0].sendInterval = 3s
+*.bp_ICU_*.app[0].startTime = uniform(1s, 5s)
+
+# ER Devices Apps
+*.defibrillator_ER_*.numApps = 1
+*.defibrillator_ER_*.app[0].typename = "UdpBasicApp"
+*.defibrillator_ER_*.app[0].destAddresses = "medicalDataServer"
+*.defibrillator_ER_*.app[0].destPort = 5000
+*.defibrillator_ER_*.app[0].messageLength = 150B
+*.defibrillator_ER_*.app[0].sendInterval = 2s
+*.defibrillator_ER_*.app[0].startTime = uniform(1s, 5s)
+
+*.ecg_ER_*.numApps = 1
+*.ecg_ER_*.app[0].typename = "UdpBasicApp"
+*.ecg_ER_*.app[0].destAddresses = "medicalDataServer"
+*.ecg_ER_*.app[0].destPort = 5000
+*.ecg_ER_*.app[0].messageLength = 200B
+*.ecg_ER_*.app[0].sendInterval = 0.5s
+*.ecg_ER_*.app[0].startTime = uniform(1s, 5s)
+
+*.vitalSigns_ER_*.numApps = 1
+*.vitalSigns_ER_*.app[0].typename = "UdpBasicApp"
+*.vitalSigns_ER_*.app[0].destAddresses = "medicalDataServer"
+*.vitalSigns_ER_*.app[0].destPort = 5000
+*.vitalSigns_ER_*.app[0].messageLength = 120B
+*.vitalSigns_ER_*.app[0].sendInterval = 1s
+*.vitalSigns_ER_*.app[0].startTime = uniform(1s, 5s)
+
+*.ultrasound_ER_*.numApps = 1
+*.ultrasound_ER_*.app[0].typename = "UdpBasicApp"
+*.ultrasound_ER_*.app[0].destAddresses = "medicalDataServer"
+*.ultrasound_ER_*.app[0].destPort = 5000
+*.ultrasound_ER_*.app[0].messageLength = 500B
+*.ultrasound_ER_*.app[0].sendInterval = 10s
+*.ultrasound_ER_*.app[0].startTime = uniform(1s, 5s)
+
+*.oxygen_ER_*.numApps = 1
+*.oxygen_ER_*.app[0].typename = "UdpBasicApp"
+*.oxygen_ER_*.app[0].destAddresses = "medicalDataServer"
+*.oxygen_ER_*.app[0].destPort = 5000
+*.oxygen_ER_*.app[0].messageLength = 80B
+*.oxygen_ER_*.app[0].sendInterval = 2s
+*.oxygen_ER_*.app[0].startTime = uniform(1s, 5s)
+
+*.infusionPump_ER_*.numApps = 1
+*.infusionPump_ER_*.app[0].typename = "UdpBasicApp"
+*.infusionPump_ER_*.app[0].destAddresses = "medicalDataServer"
+*.infusionPump_ER_*.app[0].destPort = 5000
+*.infusionPump_ER_*.app[0].messageLength = 100B
+*.infusionPump_ER_*.app[0].sendInterval = 5s
+*.infusionPump_ER_*.app[0].startTime = uniform(1s, 5s)
+
+# Ward Devices Apps
+*.patientMonitor_Ward_*.numApps = 1
+*.patientMonitor_Ward_*.app[0].typename = "UdpBasicApp"
+*.patientMonitor_Ward_*.app[0].destAddresses = "medicalDataServer"
+*.patientMonitor_Ward_*.app[0].destPort = 5000
+*.patientMonitor_Ward_*.app[0].messageLength = 150B
+*.patientMonitor_Ward_*.app[0].sendInterval = 2s
+*.patientMonitor_Ward_*.app[0].startTime = uniform(1s, 5s)
+
+*.tempSensor_Ward_*.numApps = 1
+*.tempSensor_Ward_*.app[0].typename = "UdpBasicApp"
+*.tempSensor_Ward_*.app[0].destAddresses = "medicalDataServer"
+*.tempSensor_Ward_*.app[0].destPort = 5000
+*.tempSensor_Ward_*.app[0].messageLength = 50B
+*.tempSensor_Ward_*.app[0].sendInterval = 10s
+*.tempSensor_Ward_*.app[0].startTime = uniform(1s, 5s)
+
+*.heartRate_Ward_*.numApps = 1
+*.heartRate_Ward_*.app[0].typename = "UdpBasicApp"
+*.heartRate_Ward_*.app[0].destAddresses = "medicalDataServer"
+*.heartRate_Ward_*.app[0].destPort = 5000
+*.heartRate_Ward_*.app[0].messageLength = 60B
+*.heartRate_Ward_*.app[0].sendInterval = 1s
+*.heartRate_Ward_*.app[0].startTime = uniform(1s, 5s)
+
+*.glucose_Ward_*.numApps = 1
+*.glucose_Ward_*.app[0].typename = "UdpBasicApp"
+*.glucose_Ward_*.app[0].destAddresses = "medicalDataServer"
+*.glucose_Ward_*.app[0].destPort = 5000
+*.glucose_Ward_*.app[0].messageLength = 80B
+*.glucose_Ward_*.app[0].sendInterval = 15s
+*.glucose_Ward_*.app[0].startTime = uniform(1s, 5s)
+
+*.respiration_Ward_*.numApps = 1
+*.respiration_Ward_*.app[0].typename = "UdpBasicApp"
+*.respiration_Ward_*.app[0].destAddresses = "medicalDataServer"
+*.respiration_Ward_*.app[0].destPort = 5000
+*.respiration_Ward_*.app[0].messageLength = 70B
+*.respiration_Ward_*.app[0].sendInterval = 3s
+*.respiration_Ward_*.app[0].startTime = uniform(1s, 5s)
+
+# OR Devices Apps
+*.anesthesia_OR_*.numApps = 1
+*.anesthesia_OR_*.app[0].typename = "UdpBasicApp"
+*.anesthesia_OR_*.app[0].destAddresses = "medicalDataServer"
+*.anesthesia_OR_*.app[0].destPort = 5000
+*.anesthesia_OR_*.app[0].messageLength = 200B
+*.anesthesia_OR_*.app[0].sendInterval = 0.5s
+*.anesthesia_OR_*.app[0].startTime = uniform(1s, 5s)
+
+*.surgicalMonitor_OR_*.numApps = 1
+*.surgicalMonitor_OR_*.app[0].typename = "UdpBasicApp"
+*.surgicalMonitor_OR_*.app[0].destAddresses = "medicalDataServer"
+*.surgicalMonitor_OR_*.app[0].destPort = 5000
+*.surgicalMonitor_OR_*.app[0].messageLength = 250B
+*.surgicalMonitor_OR_*.app[0].sendInterval = 0.5s
+*.surgicalMonitor_OR_*.app[0].startTime = uniform(1s, 5s)
+
+*.vitalSigns_OR_*.numApps = 1
+*.vitalSigns_OR_*.app[0].typename = "UdpBasicApp"
+*.vitalSigns_OR_*.app[0].destAddresses = "medicalDataServer"
+*.vitalSigns_OR_*.app[0].destPort = 5000
+*.vitalSigns_OR_*.app[0].messageLength = 120B
+*.vitalSigns_OR_*.app[0].sendInterval = 1s
+*.vitalSigns_OR_*.app[0].startTime = uniform(1s, 5s)
+
+*.electrosurgical_OR_*.numApps = 1
+*.electrosurgical_OR_*.app[0].typename = "UdpBasicApp"
+*.electrosurgical_OR_*.app[0].destAddresses = "medicalDataServer"
+*.electrosurgical_OR_*.app[0].destPort = 5000
+*.electrosurgical_OR_*.app[0].messageLength = 100B
+*.electrosurgical_OR_*.app[0].sendInterval = 2s
+*.electrosurgical_OR_*.app[0].startTime = uniform(1s, 5s)
+
+# ATTACKERS - RANDOM TIMING
+*.attacker_DDoS.numApps = 3
+*.attacker_DDoS.app[0].typename = "UdpBasicApp"
+*.attacker_DDoS.app[0].destAddresses = "medicalDataServer"
+*.attacker_DDoS.app[0].destPort = 5000
+*.attacker_DDoS.app[0].messageLength = intuniform(64B, 1400B)
+*.attacker_DDoS.app[0].sendInterval = exponential(0.001s)
+*.attacker_DDoS.app[0].startTime = uniform(20s, 250s)
+*.attacker_DDoS.app[0].stopTime = this.startTime + uniform(15s, 40s)
+
+*.attacker_DDoS.app[1].typename = "UdpBasicApp"
+*.attacker_DDoS.app[1].destAddresses = "mqttBroker"
+*.attacker_DDoS.app[1].destPort = 1883
+*.attacker_DDoS.app[1].messageLength = intuniform(64B, 1400B)
+*.attacker_DDoS.app[1].sendInterval = exponential(0.001s)
+*.attacker_DDoS.app[1].startTime = uniform(20s, 250s)
+*.attacker_DDoS.app[1].stopTime = this.startTime + uniform(15s, 40s)
+
+*.attacker_DDoS.app[2].typename = "UdpBasicApp"
+*.attacker_DDoS.app[2].destAddresses = "coreRouter"
+*.attacker_DDoS.app[2].destPort = intuniform(1, 65535)
+*.attacker_DDoS.app[2].messageLength = intuniform(64B, 1400B)
+*.attacker_DDoS.app[2].sendInterval = exponential(0.001s)
+*.attacker_DDoS.app[2].startTime = uniform(20s, 250s)
+*.attacker_DDoS.app[2].stopTime = this.startTime + uniform(15s, 40s)
+
+*.attacker_Ransomware.numApps = 2
+*.attacker_Ransomware.app[0].typename = "TcpBasicClientApp"
+*.attacker_Ransomware.app[0].connectAddress = "mqttBroker"
+*.attacker_Ransomware.app[0].connectPort = 1883
+*.attacker_Ransomware.app[0].startTime = uniform(20s, 250s)
+*.attacker_Ransomware.app[0].numRequestsPerSession = 1000
+*.attacker_Ransomware.app[0].requestLength = intuniform(10B, 500B)
+*.attacker_Ransomware.app[0].replyLength = 0B
+*.attacker_Ransomware.app[0].thinkTime = 0s
+*.attacker_Ransomware.app[0].idleInterval = 0s
+*.attacker_Ransomware.app[0].sendInterval = 0.01s
+
+*.attacker_Ransomware.app[1].typename = "UdpBasicApp"
+*.attacker_Ransomware.app[1].destAddresses = "medicalDataServer mqttBroker coreRouter"
+*.attacker_Ransomware.app[1].destPort = 67
+*.attacker_Ransomware.app[1].messageLength = 28B
+*.attacker_Ransomware.app[1].sendInterval = 0.02s
+*.attacker_Ransomware.app[1].startTime = uniform(20s, 250s)
+*.attacker_Ransomware.app[1].stopTime = this.startTime + uniform(10s, 30s)
+
+*.compromised_ICU.numApps = 1
+*.compromised_ICU.app[0].typename = "UdpBasicApp"
+*.compromised_ICU.app[0].destAddresses = "attacker_DDoS"
+*.compromised_ICU.app[0].destPort = 8080
+*.compromised_ICU.app[0].messageLength = intuniform(1000B, 1400B)
+*.compromised_ICU.app[0].sendInterval = uniform(0.1s, 0.5s)
+*.compromised_ICU.app[0].startTime = uniform(20s, 250s)
+*.compromised_ICU.app[0].stopTime = this.startTime + uniform(20s, 50s)
+
+*.compromised_ER.numApps = 2
+*.compromised_ER.app[0].typename = "UdpBasicApp"
+*.compromised_ER.app[0].destAddresses = "medicalDataServer"
+*.compromised_ER.app[0].destPort = intuniform(1, 10000)
+*.compromised_ER.app[0].messageLength = 40B
+*.compromised_ER.app[0].sendInterval = 0.05s
+*.compromised_ER.app[0].startTime = uniform(20s, 250s)
+*.compromised_ER.app[0].stopTime = this.startTime + uniform(10s, 25s)
+
+*.compromised_ER.app[1].typename = "UdpBasicApp"
+*.compromised_ER.app[1].destAddresses = "mqttBroker"
+*.compromised_ER.app[1].destPort = intuniform(1, 10000)
+*.compromised_ER.app[1].messageLength = 40B
+*.compromised_ER.app[1].sendInterval = 0.05s
+*.compromised_ER.app[1].startTime = uniform(20s, 250s)
+*.compromised_ER.app[1].stopTime = this.startTime + uniform(10s, 25s)
+
+*.compromised_Ward.numApps = 1
+*.compromised_Ward.app[0].typename = "UdpBasicApp"
+*.compromised_Ward.app[0].destAddresses = "medicalDataServer"
+*.compromised_Ward.app[0].destPort = 5000
+*.compromised_Ward.app[0].messageLength = intuniform(500B, 1400B)
+*.compromised_Ward.app[0].sendInterval = exponential(0.005s)
+*.compromised_Ward.app[0].startTime = uniform(20s, 250s)
+*.compromised_Ward.app[0].stopTime = this.startTime + uniform(10s, 30s)
+
+# Enable PCAP on all hosts
+**.numPcapRecorders = 1
+**.pcapRecorder[*].pcapFile = "results/hospital_all_traffic.pcap"
+**.pcapRecorder[*].moduleNamePatterns = "wlan[*] eth[*]"
+**.pcapRecorder[*].dumpProtocols = "ethernetmac"
+**.pcapRecorder[*].alwaysFlush = true

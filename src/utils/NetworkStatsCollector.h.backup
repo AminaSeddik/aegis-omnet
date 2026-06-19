@@ -1,0 +1,72 @@
+#ifndef __NETWORKSTATSCOLLECTOR_H
+#define __NETWORKSTATSCOLLECTOR_H
+
+#include <omnetpp.h>
+#include <set>
+#include <map>
+#include <deque>
+#include <vector>
+#include <iomanip>
+
+using namespace omnetpp;
+
+class NetworkStatsCollector : public cSimpleModule, public cListener
+{
+  private:
+    std::string serverAddress;
+    int serverPort;
+    double collectionInterval;
+    simtime_t lastCollectionTime;
+    simtime_t windowStart;
+
+    // Core counters (31 features)
+    int pkt_count;
+    long total_bytes;
+    std::vector<int> packetSizes;
+    std::set<std::string> uniqueModules;
+    
+    // Protocol counters
+    int proto_tcp;
+    int proto_udp;
+    int proto_icmp;
+    int proto_mqtt;
+    
+    // MQTT message type counters
+    int mqtt_connect;
+    int mqtt_connack;
+    int mqtt_publish;
+    int mqtt_puback;
+    int mqtt_pubrec;
+    int mqtt_pubrel;
+    int mqtt_pubcomp;
+    int mqtt_subscribe;
+    int mqtt_suback;
+    int mqtt_unsubscribe;
+    int mqtt_unsuback;
+    int mqtt_pingreq;
+    int mqtt_pingresp;
+    int mqtt_disconnect;
+    
+    // Rate tracking
+    std::deque<double> packetTimestamps;
+    std::deque<double> pktRateHistory_5s;
+    std::deque<double> pktRateHistory_10s;
+
+    void resetCounters();
+    void collectAndSendStatistics();
+    void sendToAI(const std::string& jsonData);
+
+  protected:
+    virtual void initialize() override;
+    virtual void handleMessage(cMessage *msg) override;
+    virtual void finish() override;
+    virtual void receiveSignal(cComponent *source, simsignal_t signalID, 
+                               cObject *obj, cObject *details) override;
+
+  public:
+    virtual ~NetworkStatsCollector();
+};
+
+Define_Module(NetworkStatsCollector);
+
+#endif

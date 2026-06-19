@@ -1,0 +1,120 @@
+# =============================================================================
+# AEGIS - 9-Class Training Data Collection v4.0 (35K+ SAMPLES)
+# =============================================================================
+
+[General]
+network = HospitalNetwork
+sim-time-limit = 500s
+**.networkStatsCollector.collectionInterval = 1s
+**.networkStatsCollector.serverAddress = "127.0.0.1"
+**.networkStatsCollector.serverPort = 8000
+
+# Disable ALL attackers by default
+**.attacker_DDoS.numApps = 0
+**.attacker_Ransomware.numApps = 0
+**.attacker_ICMP.numApps = 0
+**.attacker_MQTT.numApps = 0
+**.attacker_ARP.numApps = 0
+
+[Config Benign]
+description = "Normal hospital traffic - no attacks"
+
+[Config DDoS]
+description = "DDoS UDP Flood - extreme volume"
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "medicalDataServer"
+**.attacker_DDoS.app[0].destPort = 80
+**.attacker_DDoS.app[0].messageLength = 1400B
+**.attacker_DDoS.app[0].sendInterval = 0.00005s
+**.attacker_DDoS.app[0].startTime = 5s
+
+[Config DoS]
+description = "DoS UDP Flood - moderate volume"
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "medicalDataServer"
+**.attacker_DDoS.app[0].destPort = 80
+**.attacker_DDoS.app[0].messageLength = 1000B
+**.attacker_DDoS.app[0].sendInterval = 0.0005s
+**.attacker_DDoS.app[0].startTime = 5s
+
+[Config ICMP_Flood]
+description = "ICMP Flood - ping flood attack"
+**.attacker_ICMP.numApps = 1
+**.attacker_ICMP.app[0].typename = "PingApp"
+**.attacker_ICMP.app[0].destAddr = "medicalDataServer"
+**.attacker_ICMP.app[0].packetSize = 1024B
+**.attacker_ICMP.app[0].sendInterval = 0.001s
+**.attacker_ICMP.app[0].startTime = 5s
+
+[Config ARP_Spoofing]
+description = "ARP Spoofing - small packet flood"
+**.attacker_ARP.numApps = 1
+**.attacker_ARP.app[0].typename = "UdpBasicApp"
+**.attacker_ARP.app[0].destAddresses = "firewall"
+**.attacker_ARP.app[0].destPort = 67
+**.attacker_ARP.app[0].messageLength = 28B
+**.attacker_ARP.app[0].sendInterval = 0.0002s
+**.attacker_ARP.app[0].startTime = 5s
+
+[Config MQTT_Attack]
+description = "MQTT Protocol Attack on port 1883"
+**.attacker_MQTT.numApps = 1
+**.attacker_MQTT.app[0].typename = "UdpBasicApp"
+**.attacker_MQTT.app[0].destAddresses = "mqttBroker"
+**.attacker_MQTT.app[0].destPort = 1883
+**.attacker_MQTT.app[0].messageLength = 100B
+**.attacker_MQTT.app[0].sendInterval = 0.0003s
+**.attacker_MQTT.app[0].startTime = 5s
+
+[Config Ransomware]
+description = "Ransomware - sustained large data transfer"
+**.attacker_Ransomware.numApps = 3
+**.attacker_Ransomware.app[0].typename = "UdpBasicApp"
+**.attacker_Ransomware.app[0].destAddresses = "medicalDataServer"
+**.attacker_Ransomware.app[0].destPort = 445
+**.attacker_Ransomware.app[0].messageLength = 1400B
+**.attacker_Ransomware.app[0].sendInterval = 0.002s
+**.attacker_Ransomware.app[0].startTime = 5s
+**.attacker_Ransomware.app[1].typename = "UdpBasicApp"
+**.attacker_Ransomware.app[1].destAddresses = "databaseServer"
+**.attacker_Ransomware.app[1].destPort = 139
+**.attacker_Ransomware.app[1].messageLength = 1400B
+**.attacker_Ransomware.app[1].sendInterval = 0.002s
+**.attacker_Ransomware.app[1].startTime = 5s
+**.attacker_Ransomware.app[2].typename = "UdpBasicApp"
+**.attacker_Ransomware.app[2].destAddresses = "coreRouter"
+**.attacker_Ransomware.app[2].destPort = 445
+**.attacker_Ransomware.app[2].messageLength = 1400B
+**.attacker_Ransomware.app[2].sendInterval = 0.002s
+**.attacker_Ransomware.app[2].startTime = 5s
+
+[Config Reconnaissance]
+description = "Reconnaissance - port scanning"
+**.attacker_DDoS.numApps = 10
+**.attacker_DDoS.app[*].typename = "UdpBasicApp"
+**.attacker_DDoS.app[*].destAddresses = "medicalDataServer"
+**.attacker_DDoS.app[0].destPort = 21
+**.attacker_DDoS.app[1].destPort = 22
+**.attacker_DDoS.app[2].destPort = 23
+**.attacker_DDoS.app[3].destPort = 25
+**.attacker_DDoS.app[4].destPort = 80
+**.attacker_DDoS.app[5].destPort = 443
+**.attacker_DDoS.app[6].destPort = 3389
+**.attacker_DDoS.app[7].destPort = 8080
+**.attacker_DDoS.app[8].destPort = 1883
+**.attacker_DDoS.app[9].destPort = 5000
+**.attacker_DDoS.app[*].messageLength = 64B
+**.attacker_DDoS.app[*].sendInterval = 0.02s
+**.attacker_DDoS.app[*].startTime = 5s
+
+[Config Data_Exfiltration]
+description = "Data Exfiltration - large outbound transfer"
+**.attacker_DDoS.numApps = 1
+**.attacker_DDoS.app[0].typename = "UdpBasicApp"
+**.attacker_DDoS.app[0].destAddresses = "databaseServer"
+**.attacker_DDoS.app[0].destPort = 53
+**.attacker_DDoS.app[0].messageLength = 512B
+**.attacker_DDoS.app[0].sendInterval = 0.001s
+**.attacker_DDoS.app[0].startTime = 5s

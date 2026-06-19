@@ -1,0 +1,354 @@
+#include "NetworkStatsCollector.h"
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <cstring>
+#include <sstream>
+#include <algorithm>
+#include <cmath>
+#include <inet/common/packet/Packet.h>
+
+using namespace inet;
+
+void NetworkStatsCollector::initialize()
+{
+    serverAddress = par("aiServerAddress").stdstringValue();
+    serverPort = par("aiServerPort");
+    collectionInterval = par("collectionInterval");
+    
+    totalPackets = 0;
+    totalBytes = 0;
+    tcpPackets = 0;
+    udpPackets = 0;
+    mqttPackets = 0;
+    largePacketCount = 0;
+    smallPacketCount = 0;
+    connectionAttempts = 0;
+    
+    lastCollectionTime = simTime();
+    
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (sockfd < 0) {
+        EV_ERROR << "Socket failed" << endl;
+        return;
+    }
+    
+    struct sockaddr_in serv_addr;
+    memset(&serv_addr, 0, sizeof(serv_addr));
+    serv_addr.sin_family = AF_INET;
+    serv_addr.sin_port = htons(serverPort);
+    inet_pton(AF_INET, serverAddress.c_str(), &serv_addr.sin_addr);
+    
+    if (connect(sockfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
+        EV_WARN << "AI server connection failed" << endl;
+        close(sockfd);
+        sockfd = -1;
+        return;
+    }
+    
+    EV_INFO << "Connected to AI server" << endl;
+    
+    getSimulation()->getSystemModule()->subscribe("packetSent", this);
+    getSimulation()->getSystemModule()->subscribe("packetReceived", this);
+    getSimulation()->getSystemModule()->subscribe("packetSentToLower", this);
+    getSimulation()->getSystemModule()->subscribe("packetReceivedFromLower", this);
+    getSimulation()->getSystemModule()->subscribe("packetSentToUpper", this);
+    getSimulation()->getSystemModule()->subscribe("packetReceivedFromUpper", this);
+    getSimulation()->getSystemModule()->subscribe("packetPushed", this);
+    getSimulation()->getSystemModule()->subscribe("packetPushedOut", this);
+    
+    cMessage *timer = new cMessage("collectStats");
+    scheduleAt(simTime() + collectionInterval, timer);
+}
+
+void NetworkStatsCollector::receiveSignal(cComponent *source, simsignal_t signalID, 
+                                          cObject *obj, cObject *details)
+{
+    auto packet = dynamic_cast<inet::Packet*>(obj);
+    if (!packet) return;
+    
+    totalPackets++;
+    int packetBytes = packet->getByteLength();
+    totalBytes += packetBytes;
+    
+    if (packetBytes > 5000) {
+        largePacketCount++;
+    } else if (packetBytes < 100) {
+        smallPacketCount++;
+    }
+    
+    std::string packetName = packet->getName();
+    std::string fullPath = packet->getFullPath();
+    std::string nameLower = packetName;
+    std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), ::tolower);
+    
+    bool isMqtt = (nameLower.find("mqtt") != std::string::npos);
+    bool isTcp = (nameLower.find("tcp") != std::string::npos);
+    bool isUdp = (nameLower.find("udp") != std::string::npos);
+    
+    if (isMqtt) {
+        mqttPackets++;
+        tcpPackets++;
+    } else if (isTcp) {
+        tcpPackets++;
+    } else if (isUdp) {
+        udpPackets++;
+    } else {
+        tcpPackets++;
+    }
+    
+    std::string srcDevice = "unknown";
+    size_t netPos = fullPath.find("HospitalNetwork.");
+    if (netPos != std::string::npos) {
+        size_t start = netPos + 16;
+        size_t end = fullPath.find(".", start);
+        if (end != std::string::npos) {
+            srcDevice = fullPath.substr(start, end - start);
+        }
+    }
+    
+    uniqueDevices.insert(srcDevice);
+    devicePacketsInWindow[srcDevice]++;
+    
+    std::string dstDevice = "unknown";
+    if (nameLower.find("broker") != std::string::npos) dstDevice = "broker";
+    if (nameLower.find("server") != std::string::npos) dstDevice = "server";
+    if (nameLower.find("attacker") != std::string::npos) dstDevice = "attacker";
+    
+    if (dstDevice != "unknown") {
+        destPacketCount[dstDevice]++;
+        destSources[dstDevice].insert(srcDevice);
+    }
+    
+    deviceBytesOut[srcDevice] += packetBytes;
+    
+    // NEW FEATURE 1: Track packet size history per device (for entropy calculation)
+    devicePacketSizeHistory[srcDevice].push_back(packetBytes);
+    if (devicePacketSizeHistory[srcDevice].size() > 20) {
+        devicePacketSizeHistory[srcDevice].pop_front();
+    }
+    
+    // NEW FEATURE 2: Track bidirectional flows (C2 communication indicator)
+    if (srcDevice != "unknown" && dstDevice != "unknown") {
+        std::string flow = srcDevice + "->" + dstDevice;
+        bidirectionalFlows[flow]++;
+    }
+    
+    // NEW FEATURE 3: Connection attempts (ransomware spreading)
+    if (nameLower.find("syn") != std::string::npos || 
+        nameLower.find("connect") != std::string::npos ||
+        isTcp) {
+        connectionAttempts++;
+    }
+    
+    packetTimestamps.push_back(simTime().dbl());
+    if (packetTimestamps.size() > 100) {
+        packetTimestamps.pop_front();
+    }
+}
+
+void NetworkStatsCollector::handleMessage(cMessage *msg)
+{
+    if (msg->isSelfMessage()) {
+        collectAndSendStatistics();
+        scheduleAt(simTime() + collectionInterval, msg);
+    }
+}
+
+void NetworkStatsCollector::collectAndSendStatistics()
+{
+    double avgPacketSize = (totalPackets > 0) ? (double)totalBytes / totalPackets : 1000.0;
+    double tcpUdpRatio = (tcpPackets + udpPackets > 0) ? 
+                         (double)tcpPackets / (tcpPackets + udpPackets) : 1.0;
+    
+    int maxPacketsPerDevice = 0;
+    for (const auto& entry : devicePacketsInWindow) {
+        if (entry.second > maxPacketsPerDevice) {
+            maxPacketsPerDevice = entry.second;
+        }
+    }
+    
+    int uniqueDeviceCount = uniqueDevices.size();
+    
+    double mqttRatio = (totalPackets > 0) ? (double)mqttPackets / totalPackets : 0.0;
+    double largePacketRatio = (totalPackets > 0) ? (double)largePacketCount / totalPackets : 0.0;
+    double smallPacketRatio = (totalPackets > 0) ? (double)smallPacketCount / totalPackets : 0.0;
+    
+    int maxSourcesPerDest = 0;
+    for (const auto& entry : destSources) {
+        int srcCount = entry.second.size();
+        if (srcCount > maxSourcesPerDest) {
+            maxSourcesPerDest = srcCount;
+        }
+    }
+    
+    int maxPacketsPerDest = 0;
+    for (const auto& entry : destPacketCount) {
+        if (entry.second > maxPacketsPerDest) {
+            maxPacketsPerDest = entry.second;
+        }
+    }
+    
+    double trafficConcentration = (totalPackets > 0 && uniqueDeviceCount > 0) ?
+                                  (double)maxPacketsPerDevice / totalPackets : 0.0;
+    
+    int maxBytesPerDevice = 0;
+    for (const auto& entry : deviceBytesOut) {
+        if (entry.second > maxBytesPerDevice) {
+            maxBytesPerDevice = entry.second;
+        }
+    }
+    
+    // NEW FEATURE 1: Calculate packet size entropy (ransomware = high entropy)
+    double maxPacketSizeEntropy = 0.0;
+    for (const auto& entry : devicePacketSizeHistory) {
+        if (entry.second.size() < 5) continue;
+        
+        std::map<int, int> sizeBuckets;
+        for (int size : entry.second) {
+            sizeBuckets[size / 200]++;  // 200-byte buckets
+        }
+        
+        double entropy = 0.0;
+        int total = entry.second.size();
+        for (const auto& bucket : sizeBuckets) {
+            double p = (double)bucket.second / total;
+            if (p > 0) {
+                entropy -= p * log2(p);
+            }
+        }
+        
+        if (entropy > maxPacketSizeEntropy) {
+            maxPacketSizeEntropy = entropy;
+        }
+    }
+    
+    // NEW FEATURE 2: Bidirectional flow ratio (C2 = high ratio)
+    int totalFlows = bidirectionalFlows.size();
+    int bidirectionalCount = 0;
+    
+    for (const auto& flow : bidirectionalFlows) {
+        std::string flowKey = flow.first;
+        size_t arrowPos = flowKey.find("->");
+        if (arrowPos != std::string::npos) {
+            std::string src = flowKey.substr(0, arrowPos);
+            std::string dst = flowKey.substr(arrowPos + 2);
+            std::string reverseFlow = dst + "->" + src;
+            
+            if (bidirectionalFlows.find(reverseFlow) != bidirectionalFlows.end()) {
+                bidirectionalCount++;
+            }
+        }
+    }
+    
+    double bidirectionalRatio = (totalFlows > 0) ? (double)bidirectionalCount / totalFlows : 0.0;
+    
+    // NEW FEATURE 3: Connection rate (ransomware spreading indicator)
+    double connectionRate = (totalPackets > 0) ? (double)connectionAttempts / totalPackets : 0.0;
+    
+    // Temporal features
+    double packetRateVariance = 0.0;
+    double burstScore = 0.0;
+    
+    if (packetRateHistory.size() >= 10) {
+        double sum = 0.0;
+        for (int rate : packetRateHistory) sum += rate;
+        double mean = sum / packetRateHistory.size();
+        
+        double variance = 0.0;
+        for (int rate : packetRateHistory) {
+            variance += (rate - mean) * (rate - mean);
+        }
+        packetRateVariance = variance / packetRateHistory.size();
+        
+        if (packetRateHistory.size() >= 20) {
+            double recentSum = 0.0;
+            for (size_t i = packetRateHistory.size() - 5; i < packetRateHistory.size(); i++) {
+                recentSum += packetRateHistory[i];
+            }
+            double recentAvg = recentSum / 5.0;
+            
+            double historicalSum = 0.0;
+            for (size_t i = 0; i < packetRateHistory.size() - 5; i++) {
+                historicalSum += packetRateHistory[i];
+            }
+            double historicalAvg = historicalSum / (packetRateHistory.size() - 5);
+            
+            if (historicalAvg > 0) {
+                burstScore = (recentAvg - historicalAvg) / historicalAvg;
+            }
+        }
+    }
+    
+    // Build JSON with 19 features (16 original + 3 new ransomware features)
+    std::ostringstream json;
+    json << "{"
+         << "\"timestamp\":" << simTime().dbl() << ","
+         << "\"total_packets\":" << totalPackets << ","
+         << "\"total_bytes\":" << totalBytes << ","
+         << "\"avg_packet_size\":" << avgPacketSize << ","
+         << "\"tcp_udp_ratio\":" << tcpUdpRatio << ","
+         << "\"max_packets_per_device\":" << maxPacketsPerDevice << ","
+         << "\"unique_devices\":" << uniqueDeviceCount << ","
+         << "\"mqtt_ratio\":" << mqttRatio << ","
+         << "\"large_packet_ratio\":" << largePacketRatio << ","
+         << "\"max_sources_per_dest\":" << maxSourcesPerDest << ","
+         << "\"max_packets_per_dest\":" << maxPacketsPerDest << ","
+         << "\"traffic_concentration\":" << trafficConcentration << ","
+         << "\"max_bytes_per_device\":" << maxBytesPerDevice << ","
+         << "\"small_packet_ratio\":" << smallPacketRatio << ","
+         << "\"large_packet_count\":" << largePacketCount << ","
+         << "\"packet_rate_variance\":" << packetRateVariance << ","
+         << "\"burst_score\":" << burstScore << ","
+         << "\"packet_size_entropy\":" << maxPacketSizeEntropy << ","
+         << "\"bidirectional_ratio\":" << bidirectionalRatio << ","
+         << "\"connection_rate\":" << connectionRate
+         << "}";
+    
+    sendToAI(json.str());
+    
+    EV_INFO << "t=" << simTime()
+            << " pkts=" << totalPackets
+            << " entropy=" << maxPacketSizeEntropy
+            << " bidir=" << bidirectionalRatio
+            << endl;
+    
+    packetRateHistory.push_back(totalPackets);
+    if (packetRateHistory.size() > 50) {
+        packetRateHistory.pop_front();
+    }
+    
+    totalPackets = 0;
+    totalBytes = 0;
+    tcpPackets = 0;
+    udpPackets = 0;
+    mqttPackets = 0;
+    largePacketCount = 0;
+    smallPacketCount = 0;
+    connectionAttempts = 0;
+    devicePacketsInWindow.clear();
+    uniqueDevices.clear();
+    destPacketCount.clear();
+    destSources.clear();
+    deviceBytesOut.clear();
+    devicePacketSizeHistory.clear();
+    bidirectionalFlows.clear();
+}
+
+void NetworkStatsCollector::sendToAI(const std::string& jsonData)
+{
+    if (sockfd >= 0) {
+        ::send(sockfd, jsonData.c_str(), jsonData.length(), 0);
+    }
+}
+
+void NetworkStatsCollector::finish()
+{
+    if (sockfd >= 0) close(sockfd);
+}
+
+NetworkStatsCollector::~NetworkStatsCollector()
+{
+    if (sockfd >= 0) close(sockfd);
+}
